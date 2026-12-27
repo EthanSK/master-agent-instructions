@@ -1,6 +1,6 @@
 // Runs the website on this computer while you work on it.
 //
-//   npm run preview                     http://127.0.0.1:4747/master-agent-skill/
+//   npm run preview                     http://127.0.0.1:4747/master-agent-instructions/
 //   npm run preview -- --port 5000      Use another port
 //
 // Leave the page open. A change to its code, styles, art or catalog.json builds the
@@ -181,7 +181,7 @@ const PROJECT = fileURLToPath(new URL('../', import.meta.url))
 const CLIENT = fileURLToPath(new URL('preview-client.mjs', import.meta.url))
 
 // The same folder as on GitHub Pages, because 404.html links to it in full.
-export const BASE = '/master-agent-skill/'
+export const BASE = '/master-agent-instructions/'
 const TOOLS = '/__preview/'
 
 const TYPES = {
@@ -191,7 +191,7 @@ const TYPES = {
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
-  '.woff': 'font/woff'
+  '.webp': 'image/webp'
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) await run()

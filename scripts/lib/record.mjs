@@ -112,8 +112,8 @@ const HISTORY_LENGTH = 100
 
 /**
  * @typedef {object} InstalledSkill
- * @property {string} id Catalogue ID, or `master-agent-skill`
- * @property {string | null} revision Commit the files came from. Null for Master Agent Skill, which is copied from its download
+ * @property {string} id Catalogue ID, or `master-agent-instructions`
+ * @property {string | null} revision Commit the files came from. Null for Master Agent Instructions, which is copied from its download
  * @property {string} [listedRevision] Commit in the catalogue at the time. It differs when someone approved another one
  * @property {Record<string, string>} files Fingerprint of each file as setup wrote it
  * @property {string} changedAt

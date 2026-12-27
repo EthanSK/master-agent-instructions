@@ -11,6 +11,7 @@ import { parseArgs } from 'node:util'
 import { readCatalog } from './catalog.mjs'
 import { findLocalSkills } from './local-skills.mjs'
 import { MASTER_NAME } from './master-package.mjs'
+import { communicationNames } from './workspaces.mjs'
 import { matchSkills } from './match.mjs'
 import { choosePlaces, listCodexRoots, listSkillRoots, showPath } from './places.mjs'
 import { findStartupFile, readRecord } from './record.mjs'
@@ -51,6 +52,12 @@ export async function runCli(args) {
   }
 }
 
+function communicationSkills(places, catalog, extra) {
+  const names = communicationNames(places, catalog)
+  const { skills, notes } = findLocalSkills(listSkillRoots(places, extra))
+  return { skills: skills.filter(skill => names.has(skill.name)), notes: notes.filter(note => [...names].some(name => note.includes('/' + name + ' '))) }
+}
+
 const COMMANDS = {
   find: { run: find, options: ['look-in', 'limit', 'json'] },
   list: { run: list, options: ['look-in', 'json'] },
@@ -75,7 +82,7 @@ const COMMANDS = {
 async function find({ names, options, places, packageFolder, catalog }) {
   const request = names.join(' ').trim()
   if (!request) return fail('Say what you want to do, for example: find "make replies easier to scan"', 2)
-  const { skills } = findLocalSkills(listSkillRoots(places, options['look-in']))
+  const { skills } = communicationSkills(places, catalog, options['look-in'])
   const others = skills.filter(skill => skill.name !== MASTER_NAME)
   // A match from another checkout is a reference, never a global instruction.
   const limit = readLimit(options, 5)
@@ -94,8 +101,8 @@ async function find({ names, options, places, packageFolder, catalog }) {
   return print(reportFind({ request, installed, otherProjects, available, home: places.home, addCommand: `${showCommand(packageFolder, places)} add` }))
 }
 
-async function list({ options, places }) {
-  const { skills, notes } = findLocalSkills(listSkillRoots(places, options['look-in']))
+async function list({ options, places, catalog }) {
+  const { skills, notes } = communicationSkills(places, catalog, options['look-in'])
   if (options.json) return printJson({ skills: skills.map(describeLocal), notes })
   return print(reportList({ skills, notes, home: places.home }))
 }
@@ -105,7 +112,7 @@ async function showCatalog({ names, options, places, catalog }) {
   const limit = readLimit(options, Infinity)
   const skills = request ? matchSkills(request, catalog.skills, { limit }).map(match => match.skill) : catalog.skills.slice(0, limit)
   if (options.json) return printJson({ skills })
-  const local = new Set(findLocalSkills(listSkillRoots(places)).skills.map(skill => skill.name))
+  const local = new Set(communicationSkills(places, catalog).skills.map(skill => skill.name))
   return print(reportCatalog({ skills, isInstalled: skill => local.has(skill.name) }))
 }
 
@@ -176,7 +183,7 @@ async function status({ options, places, packageFolder, catalog }) {
     packageFolder,
     startup: planStartupOn({ places, saved, asked: true }),
     added: listAdded({ places, catalog }),
-    localCount: findLocalSkills(listSkillRoots(places)).skills.length
+    localCount: communicationSkills(places, catalog).skills.length
   }
   if (!options.json) return print(reportStatus(facts))
   const { codexHome, skillsDir, startupFile, stateDir } = places
@@ -269,19 +276,19 @@ const OPTIONS = {
 
 const SHARED_OPTIONS = ['codex-home', 'skills-dir']
 
-const HELP = `Master Agent Skill
+const HELP = `Master Agent Instructions
 
 Find skills
   find "<request>"        Skills that fit a request, best first
-  list                    Every skill on this computer
+  list                    Installed communication skills
   catalog [words]         Public skills you can add
 
 Set up
-  setup [skills]          Set up Master Agent Skill and any skills you name
+  setup [skills]          Set up Master Agent Instructions and any skills you name
   add <skills>            Add public skills
   update [skills]         Update skills added with this tool
   remove <skills>         Move added skills out of the skills folder
-  startup on|off          Use Master Agent Skill in every chat, or stop
+  startup on|off          Use Master Agent Instructions in every chat, or stop
   status                  What's set up, and where
 
 Options

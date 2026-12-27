@@ -1,4 +1,4 @@
-// Writes the commands and prompts people copy to set up Master Agent Skill.
+// Writes the commands and prompts people copy to set up Master Agent Instructions.
 //
 // The website, the installer's own hints and the README test all use this, so a
 // renamed option cannot leave one of them showing an old command. Nothing here
@@ -10,7 +10,7 @@
  * @param {SetupChoices} choices
  */
 export function writeSetupCommands(choices = {}) {
-  return [`git clone ${REPOSITORY}.git`, 'cd master-agent-skill', writeMasterCommand('setup', choices)].join('\n')
+  return [`git clone ${REPOSITORY}.git`, 'cd master-agent-instructions', writeMasterCommand('setup', choices)].join('\n')
 }
 
 /** Builds one command that runs from inside the downloaded folder. — Claude Opus 5.6 */
@@ -26,7 +26,7 @@ export function writeMasterCommand(action, { skills = [], startup = true, codexH
 export function writeAgentPrompt(choices = {}) {
   const { skills = [], startup = true, codexHome = '' } = choices
   return [
-    `Set up Master Agent Skill from ${REPOSITORY}. Read its README first.`,
+    `Set up Master Agent Instructions from ${REPOSITORY}. Read its README first.`,
     skills.length ? `Include ${joinNames(skills)}.` : '',
     codexHome.trim() ? `My Codex folder is ${codexHome.trim()}.` : '',
     startup ? '' : 'Leave AGENTS.md alone.',
@@ -47,7 +47,7 @@ function joinNames(names) {
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]
 }
 
-export const REPOSITORY = 'https://github.com/EthanSK/master-agent-skill'
+export const REPOSITORY = 'https://github.com/EthanSK/master-agent-instructions'
 
 /**
  * @typedef {object} SetupChoices

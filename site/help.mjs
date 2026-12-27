@@ -6,7 +6,7 @@
 // — Claude Opus 5.6
 
 /** Runs a command from the copy that setup installed. — Claude Opus 5.6 */
-const run = command => `node ~/.codex/skills/master-agent-skill/scripts/master.mjs ${command}`
+const run = command => `node ~/.codex/skills/master-agent-instructions/scripts/master.mjs ${command}`
 
 /** @type {{id: string, title: string, text: string[], command?: string}[]} */
 export const HELP = [
@@ -14,7 +14,7 @@ export const HELP = [
     id: 'matching',
     title: 'How It Finds a Skill',
     text: [
-      'It compares your words with the name and description of each skill. The board runs the same code on the public skills shown here.',
+      'It compares your words with the name and description of each skill. Try it here with the public communication skills.',
       'Your agent then reads the descriptions and chooses. A skill you name yourself always comes first.'
     ]
   },
@@ -29,7 +29,7 @@ export const HELP = [
     text: [
       // Careful with “never uploaded” here. The search never uses the network, but its
       // results are part of the chat, and the chat goes to whoever runs the agent's model.
-      'The search runs on your computer, and the list is never saved. Your agent sees the skills that fit, like anything else in your chat. This page can’t see any of them.',
+      'Include your own communication skills in <code>roots.json</code>. The search runs on your computer. Your agent sees the skills that fit, like anything else in your chat. This page can’t see any of them.',
       'The skill also tells your agent to keep them out of commits, web searches and public pages.'
     ]
   },
@@ -37,8 +37,8 @@ export const HELP = [
     id: 'every-chat',
     title: 'Use It in Every Chat',
     text: [
-      'This adds a few marked lines to the end of <code>AGENTS.md</code>, so Codex knows to use the skill when a request could need one. The lines say that everything else in the file comes first.',
-      'If the file already mentions <code>master-agent-skill</code>, it’s left as it is.'
+      'This adds a few marked lines to the end of <code>AGENTS.md</code>, so Codex knows to use the skill for written replies and live Voice. The lines say that everything else in the file comes first.',
+      'If the file already mentions <code>master-agent-instructions</code>, it’s left as it is.'
     ]
   },
   {
@@ -60,7 +60,7 @@ export const HELP = [
     id: 'updates',
     title: 'Updates',
     text: [
-      'Your agent checks for a new version of Master Agent Skill at most once a week, and asks before installing it. Tell it to stop if you don’t want that.',
+      'Your agent checks for a new version of Master Agent Instructions at most once a week, and asks before installing it. Tell it to stop if you don’t want that.',
       'This updates the skills you added.'
     ],
     command: run('update')
@@ -74,7 +74,7 @@ export const HELP = [
   {
     id: 'turning-it-off',
     title: 'Turning It Off',
-    text: ['This takes the lines out of <code>AGENTS.md</code> and leaves the rest of the file as it was. To remove the skill too, use <code>remove master-agent-skill</code> in place of <code>startup off</code>. Skills you added with it stay.'],
+    text: ['This takes the lines out of <code>AGENTS.md</code> and leaves the rest of the file as it was. To remove the skill too, use <code>remove master-agent-instructions</code> in place of <code>startup off</code>. Skills you added with it stay.'],
     command: run('startup off')
   }
 ]

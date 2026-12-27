@@ -22,15 +22,15 @@ node <skill-dir>/scripts/master.mjs catalog "<words>"     See public skills
 node <skill-dir>/scripts/master.mjs add <skills>          Add skills and everything they need
 node <skill-dir>/scripts/master.mjs update [skills]       Update skills added this way
 node <skill-dir>/scripts/master.mjs remove <skills>       Move added skills out of the skills folder
-node <skill-dir>/scripts/master.mjs startup on|off        Use Master Agent Skill in every chat, or stop
+node <skill-dir>/scripts/master.mjs startup on|off        Use Master Agent Instructions in every chat, or stop
 node <skill-dir>/scripts/master.mjs status                See what's set up, and where
 ```
 
 For the first setup, run this from a fresh download.
 
 ```text
-git clone https://github.com/EthanSK/master-agent-skill.git
-cd master-agent-skill
+git clone https://github.com/EthanSK/master-agent-instructions.git
+cd master-agent-instructions
 node scripts/master.mjs setup [skills]
 ```
 
@@ -42,7 +42,7 @@ Setup copies the skill into the Codex skills folder, so the download can be dele
 | --- | --- |
 | `~/.codex/skills/<skill>` | One new folder for each added skill |
 | `~/.codex/AGENTS.md` | A few marked lines at the end, unless startup is off |
-| `~/.codex/master-agent-skill` | A private record of what was added, and removed skills |
+| `~/.codex/master-agent-instructions` | A private record of what was added, and removed skills |
 
 - A skill that was already there is left as is, even if it's a link or an older version.
 - Added files come from the exact commit in `catalog.json`. Nothing in them is run.
@@ -66,7 +66,7 @@ When the user has approved a newer commit than the one in the catalogue, use `up
 
 The lines in `AGENTS.md` tell Codex to use this skill when a request could need one. They go at the end and say that everything else in the file comes first. Never move them above the user's instructions.
 
-Setup leaves the file alone when it already mentions `master-agent-skill`, when the user edited the added lines, or when they turned startup off. `startup off` puts the file back as it was. `--no-startup` skips the lines during setup, and later setups remember that choice.
+Setup leaves the file alone when it already mentions `master-agent-instructions`, when the user edited the added lines, or when they turned startup off. `startup off` puts the file back as it was. `--no-startup` skips the lines during setup, and later setups remember that choice.
 
 Codex reads `AGENTS.override.md` instead when that file has text in it. Setup says so. Ask the user before adding the lines there with `--startup-file`.
 
@@ -82,7 +82,7 @@ An installed copy keeps using the folders and instructions file it was set up wi
 node scripts/master.mjs setup --skills-dir ~/.claude/skills --startup-file ~/.claude/CLAUDE.md
 ```
 
-## Update Master Agent Skill
+## Update Master Agent Instructions
 
 Follow [weekly public updates](public-updates.md) to check, offer and record an update. After the user approves a commit, download it into a new temporary folder and run its own setup.
 
@@ -94,5 +94,5 @@ Setup compares the installed files the same way `update` does, so local edits st
 
 ## Undo
 
-- `remove <skills>` moves the folders to `~/.codex/master-agent-skill/removed`. Move a folder back to restore it.
-- `remove master-agent-skill` also removes the startup lines. Skills added with it stay.
+- `remove <skills>` moves the folders to `~/.codex/master-agent-instructions/removed`. Move a folder back to restore it.
+- `remove master-agent-instructions` also removes the startup lines. Skills added with it stay.

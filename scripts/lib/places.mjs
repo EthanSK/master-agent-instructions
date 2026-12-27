@@ -1,4 +1,4 @@
-// Knows where Master Agent Skill reads and writes on this computer.
+// Knows where Master Agent Instructions reads and writes on this computer.
 //
 // Every command in scripts/master.mjs starts here. Codex keeps everything in one
 // folder that CODEX_HOME can move, so paths follow that folder instead of
@@ -22,7 +22,7 @@ export function choosePlaces({ codexHome, skillsDir, startupFile, packageFolder,
   const chosenHome = fullPath(codexHome || findSetupHome(packageFolder) || env.CODEX_HOME || join(home, '.codex'))
   // Kept apart from the skill's own folder. Updating or removing the skill must
   // not lose the record that protects people's edits.
-  const stateDir = join(chosenHome, STATE_NAME)
+  const stateDir = stateFor(chosenHome)
   // A copy installed for another agent keeps adding skills beside itself.
   const installedAt = findInstalledFolder(stateDir, packageFolder)
   return {
@@ -95,7 +95,7 @@ export function isInside(folder, path) {
  */
 function findSetupHome(packageFolder) {
   if (!packageFolder) return ''
-  const installedAt = findInstalledFolder(join(dirname(dirname(followLinks(packageFolder))), STATE_NAME), packageFolder)
+  const installedAt = findInstalledFolder(stateFor(dirname(dirname(followLinks(packageFolder)))), packageFolder)
   return installedAt && basename(dirname(installedAt)) === 'skills' ? dirname(dirname(installedAt)) : ''
 }
 
@@ -145,4 +145,9 @@ function listProjectFolders(cwd) {
 }
 
 // The folder in a Codex folder that holds the private record and removed skills.
-const STATE_NAME = 'master-agent-skill'
+// A pre-rename record protects edited skills, custom paths and the startup opt-out.
+function stateFor(home) {
+  const current = join(home, 'master-agent-instructions')
+  const legacy = join(home, 'master-agent-skill')
+  return !existsSync(current) && existsSync(legacy) ? legacy : current
+}

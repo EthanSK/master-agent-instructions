@@ -8,7 +8,7 @@ import { compareSkillFiles, createSkillFolder, fingerprintAll, readSkillFile, up
 import { makeSandbox, writeSkillText } from './helpers/sandbox.mjs'
 
 const SKILLS = 'home/.codex/skills'
-const STATE = 'home/.codex/master-agent-skill'
+const STATE = 'home/.codex/master-agent-instructions'
 const AGENTS = 'home/.codex/AGENTS.md'
 const NEWER = 'b'.repeat(40)
 
@@ -117,7 +117,7 @@ test('a reviewed commit applies only to the skill it was given for', t => {
 
 test('a reviewed commit stays until the catalogue has something new', t => {
   const { box, folder, newer } = setUpWithNewerVersion(t, { 'SKILL.md': writeSkillText('whats-next', 'First.') }, { 'SKILL.md': writeSkillText('whats-next', 'Second.') })
-  const catalog = JSON.parse(box.read('download/master-agent-skill/catalog.json'))
+  const catalog = JSON.parse(box.read('download/master-agent-instructions/catalog.json'))
   const listed = catalog.skills.find(skill => skill.id === 'whats-next')
   const reviewed = 'c'.repeat(40)
   box.publish(listed, { 'SKILL.md': writeSkillText('whats-next', 'Reviewed.') }, reviewed)
@@ -142,15 +142,15 @@ test('a reviewed commit stays until the catalogue has something new', t => {
   assert.match(box.read(`${SKILLS}/whats-next/SKILL.md`), /Second/)
 })
 
-test('setup from a newer download updates Master Agent Skill and keeps edits to it', t => {
+test('setup from a newer download updates Master Agent Instructions and keeps edits to it', t => {
   const { box, newer } = setUpWithNewerVersion(t, { 'SKILL.md': writeSkillText('whats-next') }, { 'SKILL.md': writeSkillText('whats-next') })
-  const mine = `${box.read(`${SKILLS}/master-agent-skill/references/setup.md`)}\nMy note.\n`
-  box.write(`${SKILLS}/master-agent-skill/references/setup.md`, mine)
+  const mine = `${box.read(`${SKILLS}/master-agent-instructions/references/setup.md`)}\nMy note.\n`
+  box.write(`${SKILLS}/master-agent-instructions/references/setup.md`, mine)
   const result = box.run(newer, ['setup', '--yes'])
   assert.equal(result.code, 0, result.err)
-  assert.match(result.out, /Will be updated\n {2}master-agent-skill, 1 file\. 1 file you changed stays as it is/)
-  assert.equal(box.read(`${SKILLS}/master-agent-skill/catalog.json`), box.read('newer/master-agent-skill/catalog.json'))
-  assert.equal(box.read(`${SKILLS}/master-agent-skill/references/setup.md`), mine)
+  assert.match(result.out, /Will be updated\n {2}master-agent-instructions, 1 file\. 1 file you changed stays as it is/)
+  assert.equal(box.read(`${SKILLS}/master-agent-instructions/catalog.json`), box.read('newer/master-agent-instructions/catalog.json'))
+  assert.equal(box.read(`${SKILLS}/master-agent-instructions/references/setup.md`), mine)
 })
 
 test('a deleted skill stays deleted until it is added again', t => {
@@ -179,7 +179,7 @@ test('removing moves folders away and can be undone', t => {
   const before = box.snapshot(`${SKILLS}/whats-next`)
 
   const preview = box.run(folder, ['remove', 'whats-next', '--dry-run'])
-  assert.match(preview.out, /Will be moved to ~\/\.codex\/master-agent-skill\/removed\n {2}whats-next/)
+  assert.match(preview.out, /Will be moved to ~\/\.codex\/master-agent-instructions\/removed\n {2}whats-next/)
   assert.deepEqual(box.snapshot(`${SKILLS}/whats-next`), before)
 
   assert.equal(box.run(folder, ['remove', 'whats-next', '--yes']).code, 0)
@@ -203,21 +203,21 @@ test('a skill that another one needs is not removed by itself', t => {
   assert.ok(box.exists(`${SKILLS}/response-preferences`))
 })
 
-test('removing Master Agent Skill also takes its lines out', t => {
+test('removing Master Agent Instructions also takes its lines out', t => {
   const box = makeSandbox(t)
   const { folder } = box.download()
   box.write(AGENTS, '# My rules\n\nKeep it short.')
   assert.equal(box.run(folder, ['setup', '--yes']).code, 0)
   assert.notEqual(box.read(AGENTS), '# My rules\n\nKeep it short.')
   // This runs from the folder that is being moved.
-  const installed = join(box.codexHome, 'skills/master-agent-skill')
-  const result = box.run(installed, ['remove', 'master-agent-skill', '--yes'])
+  const installed = join(box.codexHome, 'skills/master-agent-instructions')
+  const result = box.run(installed, ['remove', 'master-agent-instructions', '--yes'])
   assert.equal(result.code, 0, result.err)
   assert.equal(box.read(AGENTS), '# My rules\n\nKeep it short.')
-  assert.ok(!box.exists(`${SKILLS}/master-agent-skill`))
+  assert.ok(!box.exists(`${SKILLS}/master-agent-instructions`))
   // Removing it wasn't a choice about startup, so setting it up again adds the lines again.
   assert.equal(box.run(folder, ['setup', '--yes']).code, 0)
-  assert.match(box.read(AGENTS), /master-agent-skill:start/)
+  assert.match(box.read(AGENTS), /master-agent-instructions:start/)
 })
 
 test('status shows edits, missing folders and newer versions', t => {

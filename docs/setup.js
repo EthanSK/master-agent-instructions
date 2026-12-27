@@ -5,7 +5,7 @@
 // The choices last as long as the tab and stay in this browser. A folder name can
 // be private, so it's never put in the address. — Claude Opus 5.6
 import { PLATFORM_NAMES, describePlatforms, selectSkills, worksOn } from './selection.js?v=4300fd2adc'
-import { writeAgentPrompt, writeSetupCommands } from './setup-command.js?v=897d63be05'
+import { writeAgentPrompt, writeSetupCommands } from './setup-command.js?v=e463033b48'
 
 export function makeSetup({ form, skills, onChange }) {
   const startup = form.querySelector('#startup')
@@ -45,7 +45,7 @@ export function makeSetup({ form, skills, onChange }) {
     }
     const { selected, neededBy } = readChoice(platform)
     const parents = neededBy.get(id)
-    if (parents) return { isIncluded: true, isFixed: true, note: `Needed by ${parents.join(' and ')}` }
+    if (parents) return { isIncluded: true, isFixed: true, note: `Needed by ${parents.map(parent => skills.find(item => item.id === parent).label).join(' and ')}` }
     return { isIncluded: selected.some(skill => skill.id === id), isFixed: false, note: '' }
   }
 
@@ -95,7 +95,7 @@ export function makeSetup({ form, skills, onChange }) {
   function restore() {
     let saved = {}
     try {
-      saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY)) ?? {}
+      saved = JSON.parse((sessionStorage.getItem(STORAGE_KEY) ?? sessionStorage.getItem('master-agent-skill:setup'))) ?? {}
     } catch {}
     for (const id of saved.skills ?? []) if (boxes.some(box => box.value === id)) chosen.add(id)
     const platform = saved.platform ?? guessPlatform()
@@ -113,4 +113,4 @@ export function guessPlatform({ userAgentData, platform = '', userAgent = '' } =
   return /linux|android|cros|x11/i.test(name) ? 'linux' : 'darwin'
 }
 
-const STORAGE_KEY = 'master-agent-skill:setup'
+const STORAGE_KEY = 'master-agent-instructions:setup'

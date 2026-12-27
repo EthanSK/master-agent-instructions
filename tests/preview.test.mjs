@@ -31,7 +31,7 @@ test('it serves the real site at the address GitHub Pages will use', async t => 
   // Without the parts that make it update, it's exactly the page that gets published.
   assert.equal(home.body.replace("connect-src 'self'; ", '').replace(/<script type="module" src="\/__preview\/[^>]*><\/script>\n/, ''), site.get('index.html').toString())
 
-  const types = { css: 'text/css', js: 'text/javascript', png: 'image/png', svg: 'image/svg+xml', woff: 'font/woff' }
+  const types = { css: 'text/css', js: 'text/javascript', png: 'image/png', svg: 'image/svg+xml', webp: 'image/webp' }
   for (const [name, contents] of site) {
     const type = types[name.split('.').at(-1)]
     if (!type) continue
@@ -44,7 +44,7 @@ test('it serves the real site at the address GitHub Pages will use', async t => 
 
   const lost = await get(preview, `${BASE}some/old/page`)
   assert.equal(lost.status, 404)
-  assert.match(lost.body, /<h1>Page Not Found<\/h1>/)
+  assert.match(lost.body, /<h1[^>]*><span class="unseen">Page Not Found<\/span>/)
   assert.match(lost.body, /data-page="404"/)
   for (const address of ['/', BASE.slice(0, -1)]) assert.deepEqual([(await get(preview, address)).status, (await get(preview, address)).headers.Location], [302, BASE])
   for (const address of ['//', '/%', `${BASE}../package.json`, `${BASE}%2e%2e/package.json`]) assert.equal((await get(preview, address)).status, 404, address)
@@ -200,7 +200,7 @@ test('new code reloads the tab, then puts back where you were', async t => {
   })
 })
 
-test('the ticket at the bottom of a small screen comes back too', async t => {
+test('the selected ship on a small screen comes back too', async t => {
   const { preview, next } = previewOf(t)
   await preview.build()
   const sessionStorage = makeStorage()
@@ -208,16 +208,16 @@ test('the ticket at the bottom of a small screen comes back too', async t => {
   await t.test('before', async t => {
     const { page } = await openTab(t, preview, options)
     page.document.scrolled = 1200
-    page.click(page.find('#jack-gong-room'))
-    assert.ok(page.find('.ticket-holder').hasAttribute('data-sheet'))
+    page.click(page.find('#tab-whats-next'))
+    assert.ok(page.find('#skill-whats-next').hasAttribute('data-current'))
     next.files = changeVersion(next.files, 'app.js')
     await preview.build()
     await settle()
   })
   await t.test('after', async t => {
-    const { page } = await openTab(t, preview, { ...options, hash: '#skill=gong-room', scrolled: 1200 })
-    assert.ok(page.find('.ticket-holder').hasAttribute('data-sheet'))
-    assert.equal(page.text('#ticket-name'), 'gong-room')
+    const { page } = await openTab(t, preview, { ...options, hash: '#skill=whats-next', scrolled: 1200 })
+    assert.ok(page.find('#skill-whats-next').hasAttribute('data-current'))
+    assert.equal(page.find('#tab-whats-next').getAttribute('aria-selected'), 'true')
   })
 })
 

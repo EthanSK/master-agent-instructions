@@ -63,7 +63,7 @@ test('text written after the lines keeps its place', t => {
 
 test('a mention someone wrote by hand is enough', t => {
   const { box, on, off } = open(t)
-  box.write(AGENTS, '1. Read master-agent-skill first.\n2. Then the rest.\n')
+  box.write(AGENTS, '1. Read master-agent-instructions first.\n2. Then the rest.\n')
   for (const plan of [on(), on(null, true)]) {
     assert.equal(plan.action, 'leave')
     assert.equal(plan.reason, 'mentioned')
@@ -75,7 +75,7 @@ test('edited lines are left alone, and kept when they are removed', t => {
   const { box, on, off } = open(t)
   const plan = on()
   applyStartup(plan)
-  box.write(AGENTS, box.read(AGENTS).replace('When a request could use a skill', 'Only when I ask'))
+  box.write(AGENTS, box.read(AGENTS).replace('For written replies and live Voice', 'Only when I ask'))
   assert.equal(on(plan.saved).reason, 'edited')
   assert.equal(on(plan.saved, true).reason, 'edited')
   assert.match(off(plan.saved).edited, /Only when I ask/)
@@ -83,7 +83,7 @@ test('edited lines are left alone, and kept when they are removed', t => {
 
 test('lines from an older version are updated where they are', t => {
   const { box, places, on } = open(t)
-  const older = '<!-- master-agent-skill:start -->\nOlder words.\n<!-- master-agent-skill:end -->'
+  const older = '<!-- master-agent-instructions:start -->\nOlder words.\n<!-- master-agent-instructions:end -->'
   box.write(AGENTS, `Before.\n\n${older}\n\nAfter.\n`)
   const plan = on({ block: older, before: '\n', createdFile: false, skillsDir: places.skillsDir })
   assert.equal(plan.action, 'update')
@@ -94,7 +94,7 @@ test('lines from an older version are updated where they are', t => {
 test('missing or repeated markers are reported and left alone', t => {
   const { box, places, on, off } = open(t)
   const lines = writeStartupLines(places)
-  const [start, end] = ['<!-- master-agent-skill:start -->', '<!-- master-agent-skill:end -->']
+  const [start, end] = ['<!-- master-agent-instructions:start -->', '<!-- master-agent-instructions:end -->']
   for (const text of [lines.replace(end, ''), lines.replace(start, ''), `${lines}\n${lines}`, `${end}\n${start}`]) {
     box.write(AGENTS, text)
     assert.equal(on().reason, 'damaged')
@@ -146,7 +146,7 @@ test('startup on and off from the command line', t => {
   assert.equal(box.read(AGENTS), 'Mine.\n')
   assert.equal(box.run(folder, ['startup', 'on', '--yes']).code, 0)
   assert.match(box.run(folder, ['startup', 'on']).out, /already has the lines\nNothing to change/)
-  box.write(AGENTS, box.read(AGENTS).replace('When a request could use a skill', 'Only when I ask'))
+  box.write(AGENTS, box.read(AGENTS).replace('For written replies and live Voice', 'Only when I ask'))
   assert.equal(box.run(folder, ['startup', 'on', '--yes']).code, 1)
 
   const off = box.run(folder, ['startup', 'off', '--yes'])
@@ -164,7 +164,7 @@ test('another instructions file is remembered for turning startup off', t => {
   const file = box.write('home/notes/agents.md', 'Mine.\n')
   assert.equal(box.run(folder, ['setup', '--startup-file', file, '--yes']).code, 0)
   assert.ok(!box.exists(AGENTS))
-  assert.match(box.read('home/notes/agents.md'), /master-agent-skill:start/)
+  assert.match(box.read('home/notes/agents.md'), /master-agent-instructions:start/)
   assert.equal(box.run(folder, ['startup', 'off', '--yes']).code, 0)
   assert.equal(box.read('home/notes/agents.md'), 'Mine.\n')
 })
@@ -172,11 +172,11 @@ test('another instructions file is remembered for turning startup off', t => {
 test('setup leaves a hand-written mention and its order alone', t => {
   const { box } = open(t)
   const { folder } = box.download()
-  const mine = '# Startup order\n\n1. my-title-skill owns chat titles.\n2. Use `master-agent-skill` last.\n'
+  const mine = '# Startup order\n\n1. my-title-skill owns chat titles.\n2. Use `master-agent-instructions` last.\n'
   box.write(AGENTS, mine)
   const result = box.run(folder, ['setup', '--yes'])
   assert.equal(result.code, 0, result.err)
-  assert.match(result.out, /already mentions master-agent-skill, so it will be left as is/)
+  assert.match(result.out, /already mentions master-agent-instructions, so it will be left as is/)
   assert.equal(box.read(AGENTS), mine)
   assert.match(box.run(folder, ['status']).out, /Every chat {5}Set up by hand in ~\/\.codex\/AGENTS\.md/)
   assert.equal(join(box.codexHome, 'AGENTS.md'), join(box.root, AGENTS))

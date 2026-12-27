@@ -134,7 +134,7 @@ export function reportStartup(startup, places) {
     'already off': `${file} doesn't have the lines`,
     'turned off': `Startup is off. Turn it on with startup on`,
     skipped: `${file} will be left alone`,
-    mentioned: `${file} already mentions master-agent-skill, so it will be left as is`,
+    mentioned: `${file} already mentions master-agent-instructions, so it will be left as is`,
     edited: `You changed the added lines in ${file}, so they will be left as they are`,
     damaged: `One of the markers around the added lines in ${file} is missing, so it will be left as is`,
     unreadable: `${file} isn't plain text, so it will be left as is`

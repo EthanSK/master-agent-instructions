@@ -38,7 +38,7 @@ Don't merge, delete or link the copies yourself.
 
 ## When a skill is missing
 
-`node <skill-dir>/scripts/master.mjs list` shows every skill found, plus links that no longer work.
+`node <skill-dir>/scripts/master.mjs list` shows installed communication skills.
 
 These folders are searched in this order. Missing ones are skipped.
 
@@ -55,15 +55,17 @@ Skills from app plugins aren't searched. The app already shows the ones that are
 
 ## Add folders to every search
 
-When the user wants more folders searched every time, add them to `roots.json` in the `master-agent-skill` folder inside their Codex folder, normally `~/.codex/master-agent-skill/roots.json`.
+When the user wants more folders searched every time, add them to `roots.json` in the `master-agent-instructions` folder inside their Codex folder, normally `~/.codex/master-agent-instructions/roots.json`.
 
 ```json
 {
+  "communication": ["my-tone"],
   "folders": ["~/shared-skills"],
   "workspaces": ["~/Projects"]
 }
 ```
 
+- `communication` adds local communication skills by their declared names. By default, only skills from the public catalogue appear.
 - `folders` are searched like any other skills folder.
 - `workspaces` hold separate project checkouts. Each project's own skills appear under `otherProjects`.
 

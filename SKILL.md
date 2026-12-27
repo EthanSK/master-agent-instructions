@@ -1,11 +1,11 @@
 ---
-name: master-agent-skill
-description: Find and use the right skill for a request. Use when a task could need a skill and the right one isn't already clear, when the user asks which skills they have or what one does, or when they want to add, update or remove public skills. Points to each skill where it's already installed.
+name: master-agent-instructions
+description: Use for how an agent communicates in writing and live Voice. Find installed instructions for formatting replies, chat titles, spoken answers, missed dictation and conversation preferences. Also use to manage these skills.
 ---
 
-# Master Agent Skill
+# Master Agent Instructions
 
-Find the skill that fits a request, then read and follow it where it's already installed.
+Use this for communication only. Follow startup order first. For written replies, open the installed `response-preferences` if available. In an active Voice call, open `voice-mode-skill` if available. Use their own guidance to decide which supporting skills apply. Skip skills already loaded. For unrelated work, follow the host’s usual skill selection.
 
 This skill is an index. Every other skill keeps its own folder, instructions and owner. Don't move them, copy them or restate them here.
 
@@ -56,7 +56,7 @@ On first use in a task, read and follow [weekly public updates](references/publi
 
 - Offer an update and wait for an explicit yes. Setting up this skill isn't approval for later updates.
 - Respect an opt-out. If the user doesn't want these checks, turn them off as that guide describes.
-- Never overwrite local edits. For an installed copy, use the [safe update](references/setup.md#update-master-agent-skill), which compares every file first.
+- Never overwrite local edits. For an installed copy, use the [safe update](references/setup.md#update-master-agent-instructions), which compares every file first.
 - Never edit a plugin cache. Use the app's own plugin updates there.
 - After installing an update, briefly tell the user what changed. When nothing changed, say nothing.
 

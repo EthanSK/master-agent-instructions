@@ -2,7 +2,7 @@
 //
 //   node scripts/build.mjs            Build the site
 //   node scripts/build.mjs --check    Say if docs/ is out of date, without writing
-//   node scripts/build.mjs --art      Draw the images and fonts again first
+//   node scripts/build.mjs --art      Draw the brand images again first
 //   node scripts/build.mjs --out <folder>   Build somewhere else, used by the preview
 //
 // GitHub Pages serves docs/ from the main branch, so the built site is committed.
@@ -36,7 +36,7 @@ export function buildSite() {
     if (!name.startsWith('.')) add(`art/${name}`, readFileSync(join(PROJECT, 'site/art', name)))
   }
   for (const name of ['styles.css', 'no-script.css']) {
-    add(name, readSource(`site/${name}`).replace(/url\('([^']+)'\)/g, (whole, path) => `url('${asset(path)}')`))
+    add(name, (readSource(`site/${name}`) + (name === 'styles.css' ? readSource('site/examples.css') : '')).replace(/url\('([^']+)'\)/g, (whole, path) => `url('${asset(path)}')`))
   }
   const scripts = buildScripts('site/client/app.mjs')
   for (const { name, text } of scripts) add(name, text)
@@ -98,18 +98,16 @@ export function compareSite(files, folder) {
   return { changed, unused }
 }
 
-/** Draws the images and fonts. The rest of the build only copies them. — Claude Opus 5.6 */
+/** Draws the brand images. The rest of the build only copies them. — Claude Opus 5.6 */
 async function drawArtFiles() {
   // Loaded only here, because the drawing code is slow and a normal build doesn't need it.
-  const { drawArt, drawProof } = await import('../site/drawing/scenes.mjs')
+  const { drawArt } = await import('../site/drawing/brand.mjs')
   mkdirSync(join(PROJECT, 'site/art'), { recursive: true })
   mkdirSync(join(PROJECT, '.tmp'), { recursive: true })
   for (const [name, contents] of Object.entries(drawArt())) {
     writeFileSync(join(PROJECT, 'site/art', name), contents)
     console.log(`site/art/${name}, ${(contents.length / 1024).toFixed(1)} KB`)
   }
-  writeFileSync(join(PROJECT, '.tmp/lettering.png'), drawProof())
-  console.log('.tmp/lettering.png shows every letter')
 }
 
 async function run() {

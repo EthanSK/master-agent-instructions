@@ -44,9 +44,15 @@ export async function planSetup(request, downloads = null) {
   if (problems.length) return plan
 
   if (request.includeMaster) {
+    const old = 'master-agent-skill'
+    if (listCodexRoots(places).some(root => existsOrIsLink(join(root.path, old))) ||
+        (existsOrIsLink(places.startupFile) && readFileSync(places.startupFile, 'utf8').includes(old))) {
+      problems.push('Previous installation found. Follow “Upgrading from version 1” in the README before setup.')
+      return plan
+    }
     const other = findOtherMaster(places)
     if (other) {
-      problems.push(`Master Agent Skill is already in ${other}. To use that copy, run setup again with --skills-dir ${quoteForShell(other)}`)
+      problems.push(`Master Agent Instructions is already in ${other}. To use that copy, run setup again with --skills-dir ${quoteForShell(other)}`)
       return plan
     }
     plan.items.push(checkMaster(places, record, request.packageFolder))
@@ -383,7 +389,7 @@ function timestamp() {
  * @property {boolean} [includeMaster] True for `setup`
  * @property {boolean} [updateOnly] True for `update`
  * @property {'on' | 'skip' | undefined} [startup]
- * @property {string} packageFolder Folder this copy of Master Agent Skill runs from
+ * @property {string} packageFolder Folder this copy of Master Agent Instructions runs from
  * @property {string} [revision] A reviewed commit to use instead of the catalogue's
  * @property {string} [platform]
  * @property {NodeJS.ProcessEnv} [env]
@@ -396,7 +402,7 @@ function timestamp() {
  * - `current`: already has these files
  * - `conflict`: edited here and changed upstream, so it's left alone
  * - `present`: a skill with this name was already here, so it's left alone
- * - `here`: Master Agent Skill already runs from the skills folder
+ * - `here`: Master Agent Instructions already runs from the skills folder
  * - `guide`: the project has its own setup steps
  * — Claude Opus 5.6
  *

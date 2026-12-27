@@ -44,7 +44,7 @@ class SmallText extends SmallNode {
 export class SmallElement extends SmallNode {
   childNodes = []
   attributes = new Map()
-  style = {}
+  style = {setProperty(name,value){this[name]=String(value)}}
   rect = null
   selectionStart = null
   selectionEnd = null

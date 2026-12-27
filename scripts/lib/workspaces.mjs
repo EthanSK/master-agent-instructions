@@ -1,9 +1,17 @@
-// Discover "all my skills" without listing their names anywhere. Personal
+// Only communications skills appear in search. Local additions never enter a public build. Personal
 // locations live outside the package and are only used by local discovery.
 // A project folder is a container for checkouts, never a recursive search of
 // arbitrary project files. An unrelated project's skills are references only.
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { isAbsolute, join } from 'node:path'
+
+export function communicationNames({stateDir}, catalog) {
+  const file = join(stateDir, 'roots.json')
+  const { communication = [] } = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
+  if (!Array.isArray(communication) || communication.some(name => typeof name !== 'string' || !name.trim()))
+    throw Error('Use a list of communication skill names in roots.json')
+  return new Set([...catalog.skills.map(skill => skill.name), ...communication])
+}
 
 export function workspaceRoots({stateDir, home}) {
   const settings = join(stateDir, 'roots.json')

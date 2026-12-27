@@ -23,7 +23,7 @@ import { comparableName } from './skill-files.mjs'
 export async function downloadSkills(skills, { env = process.env } = {}) {
   const downloads = new Map()
   if (!skills.length) return downloads
-  const scratch = mkdtempSync(join(tmpdir(), 'master-agent-skill-'))
+  const scratch = mkdtempSync(join(tmpdir(), 'master-agent-instructions-'))
   try {
     const repositories = new Map()
     for (const skill of skills) {

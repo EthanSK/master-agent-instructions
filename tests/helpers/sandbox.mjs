@@ -83,8 +83,8 @@ export function makeSandbox(t) {
    * catalogue to stand for a different version of it. — Claude Opus 5.6
    */
   function download(name = 'download', change = skills => skills) {
-    const folder = join(root, name, 'master-agent-skill')
-    for (const [path, file] of readMasterFiles(PROJECT)) write(join(name, 'master-agent-skill', path), file.data, file.executable ? 0o755 : 0o644)
+    const folder = join(root, name, 'master-agent-instructions')
+    for (const [path, file] of readMasterFiles(PROJECT)) write(join(name, 'master-agent-instructions', path), file.data, file.executable ? 0o755 : 0o644)
     const catalog = readCatalog()
     // Tests also run on Linux, where some of these skills would be refused.
     const skills = change(catalog.skills.map(skill => ({ ...skill, platforms: skill.platforms.length ? [...new Set([...skill.platforms, process.platform])] : [] })))

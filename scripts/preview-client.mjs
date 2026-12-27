@@ -77,13 +77,12 @@ function swapStyles(address) {
 
 function describeView() {
   const active = document.activeElement
-  const sheet = document.querySelector('[data-sheet]') && document.querySelector('.jack[aria-selected="true"]')
   const tip = document.querySelector('[data-help][aria-expanded="true"]')
   return {
     address: location.href,
     scroll: [scrollX, scrollY],
     // Pressing these again opens them again.
-    opened: [sheet, tip].filter(Boolean).map(describePlace),
+    opened: [tip].filter(Boolean).map(describePlace),
     focused: active && active !== document.body && active.matches(':focus-visible') ? describePlace(active) : null,
     // Checkboxes and radio buttons have this too, but it's empty.
     caret: Number.isInteger(active?.selectionStart) ? [active.selectionStart, active.selectionEnd] : null

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Master Agent Skill's one command.
+// Master Agent Instructions's one command.
 //
 // Agents run `node scripts/master.mjs find "<request>"` to find the skill that
 // fits. People run `node scripts/master.mjs setup` once from a download to set it
@@ -13,7 +13,7 @@
 const [major] = process.versions.node.split('.').map(Number)
 
 if (major < 22) {
-  console.error(`Master Agent Skill needs Node 22 or later. This is Node ${process.versions.node}.`)
+  console.error(`Master Agent Instructions needs Node 22 or later. This is Node ${process.versions.node}.`)
   process.exitCode = 1
 } else {
   const { runCli } = await import('./lib/cli.mjs')

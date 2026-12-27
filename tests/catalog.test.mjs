@@ -63,9 +63,9 @@ test('needed skills come first and say what needs them', () => {
 
 test('a name used by two skills has to be typed as an ID', () => {
   assert.equal(findCatalogSkill(skills, 'whats-next').skill.id, 'whats-next')
-  const { skill, sameName } = findCatalogSkill(skills, 'self-reload-plugins')
+  const { skill, sameName } = findCatalogSkill(['mac','windows'].map(os => ({...example, id:'speech-'+os, name:'speech'})), 'speech')
   assert.equal(skill, undefined)
-  assert.deepEqual(sameName.map(other => other.id), ['self-reload-plugins-mac', 'self-reload-plugins-windows'])
+  assert.deepEqual(sameName.map(other => other.id), ['speech-mac', 'speech-windows'])
 })
 
 test('platforms and links are written for people', () => {
@@ -81,7 +81,7 @@ test('platforms and links are written for people', () => {
 })
 
 test('copied commands say exactly what was chosen', () => {
-  assert.equal(writeSetupCommands(), 'git clone https://github.com/EthanSK/master-agent-skill.git\ncd master-agent-skill\nnode scripts/master.mjs setup')
+  assert.equal(writeSetupCommands(), 'git clone https://github.com/EthanSK/master-agent-instructions.git\ncd master-agent-instructions\nnode scripts/master.mjs setup')
   assert.equal(
     writeSetupCommands({ skills: ['whats-next', 'response-preferences'], startup: false, codexHome: ' ~/My Codex ' }).split('\n').at(-1),
     "node scripts/master.mjs setup whats-next response-preferences --no-startup --codex-home ~/'My Codex'"

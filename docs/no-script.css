@@ -1,31 +1,26 @@
 /* What changes for visitors without scripts.
  *
- * page.mjs loads this inside <noscript>. The whole catalogue is already in the page
- * as a list, so this shows that list and hides the controls that can't work. The
- * plain setup command stays. The request form itself also stays, but empty, because
- * the links to Skills lead there. — Claude Opus 5.6 */
+ * page.mjs loads this inside <noscript>. Every skill is already in the page, so this
+ * shows all of them, one below another, and the tabs work as plain links. Controls that
+ * can't work are hidden. The plain setup command stays. — Claude Opus 5.6 */
 
-.request .label-row,
-.request .strip,
-.request .examples,
-.ticket-place,
-.board,
-.bar .switch,
+.space,
+.command,
 .choices,
-.tear,
 [data-add],
 [data-copy] {
   display: none !important;
 }
 
-#list[hidden] {
-  display: block !important;
+.skill:not([data-current]) {
+  display: block;
+  margin-top: clamp(4rem, 9vw, 7rem);
 }
 
-.switchboard {
-  grid-template: 'title' 'request' 'board' / minmax(0, 1fr);
-}
-
-.sheet {
+.launch {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.results {
+  position: static;
 }

@@ -1,4 +1,4 @@
-// Lists the files that make up Master Agent Skill once it is set up.
+// Lists the files that make up Master Agent Instructions once it is set up.
 //
 // The repository also holds the website, the preview server and the tests. None
 // of those help an agent, so setup copies only the files named here. The licence
@@ -29,7 +29,7 @@ export function readMasterFiles(packageFolder) {
   return files
 }
 
-export const MASTER_NAME = 'master-agent-skill'
+export const MASTER_NAME = 'master-agent-instructions'
 
 export const MASTER_FILES = [
   'SKILL.md',

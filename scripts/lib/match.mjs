@@ -1,7 +1,7 @@
 // Matches a plain request to the skills that could handle it, best first.
 //
 // `node scripts/master.mjs find` runs this over the skills on this computer.
-// The website runs the same file over the public catalogue, so the board shows
+// The website runs the same file over the public catalogue, so the site shows
 // how matching really behaves instead of a scripted demo. That is why nothing
 // here may import a Node module.
 //

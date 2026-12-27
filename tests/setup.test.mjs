@@ -10,7 +10,7 @@ import { HELP } from '../site/help.mjs'
 import { makeSandbox, writeSkillText } from './helpers/sandbox.mjs'
 
 const SKILLS = 'home/.codex/skills'
-const STATE = 'home/.codex/master-agent-skill'
+const STATE = 'home/.codex/master-agent-instructions'
 const AGENTS = 'home/.codex/AGENTS.md'
 
 /** Runs the command written in the added lines, the way someone would paste it into a terminal. — Claude Opus 5.6 */
@@ -32,7 +32,7 @@ test('setup adds everything chosen, then works without the download', t => {
 
   const preview = box.run(folder, ['setup', 'response-preferences', '--dry-run'])
   assert.equal(preview.code, 0, preview.err)
-  assert.match(preview.out, /Will be added\n {2}~\/\.codex\/skills\/master-agent-skill\n {2}~\/\.codex\/skills\/response-preferences\n/)
+  assert.match(preview.out, /Will be added\n {2}~\/\.codex\/skills\/master-agent-instructions\n {2}~\/\.codex\/skills\/response-preferences\n/)
   assert.match(preview.out, /~\/\.codex\/AGENTS\.md will be created with a few lines/)
   assert.match(preview.out, /Nothing was changed/)
   assert.deepEqual(box.snapshot(), before)
@@ -42,11 +42,11 @@ test('setup adds everything chosen, then works without the download', t => {
   assert.match(setup.out, /Done\. Start a new chat to use it\./)
   assert.equal(box.read(`${SKILLS}/response-preferences/references/style.md`), 'Keep it short.\n')
   assert.match(box.snapshot(`${SKILLS}/response-preferences`)[`${SKILLS}/response-preferences/scripts/check.py`], /^755 /)
-  assert.match(box.read(AGENTS), /read `~\/\.codex\/skills\/master-agent-skill\/SKILL\.md`/)
+  assert.match(box.read(AGENTS), /read `~\/\.codex\/skills\/master-agent-instructions\/SKILL\.md`/)
   assert.deepEqual(readdirSync(box.temporary), [])
 
   rmSync(dirname(folder), { recursive: true })
-  const installed = join(box.codexHome, 'skills/master-agent-skill')
+  const installed = join(box.codexHome, 'skills/master-agent-instructions')
   const found = box.run(installed, ['find', 'make my replies easy to scan', '--json'])
   assert.equal(found.code, 0, found.err)
   const [best] = JSON.parse(found.out).installed
@@ -58,10 +58,10 @@ test('setup adds everything chosen, then works without the download', t => {
 test('only the files an agent needs are installed', t => {
   const box = makeSandbox(t)
   const { folder } = box.download()
-  box.write('download/master-agent-skill/tests/example.test.mjs', '')
-  box.write('download/master-agent-skill/docs/index.html', '')
+  box.write('download/master-agent-instructions/tests/example.test.mjs', '')
+  box.write('download/master-agent-instructions/docs/index.html', '')
   assert.equal(box.run(folder, ['setup', '--yes']).code, 0)
-  const paths = Object.keys(box.snapshot(`${SKILLS}/master-agent-skill`)).map(path => path.slice(`${SKILLS}/master-agent-skill/`.length))
+  const paths = Object.keys(box.snapshot(`${SKILLS}/master-agent-instructions`)).map(path => path.slice(`${SKILLS}/master-agent-instructions/`.length))
   assert.deepEqual(paths.filter(path => !MASTER_FILES.some(kept => path === kept || path.startsWith(`${kept}/`) || kept.startsWith(`${path}/`))), [])
   for (const kept of MASTER_FILES) assert.ok(paths.includes(kept), kept)
 })
@@ -74,7 +74,7 @@ test('setting up again changes nothing and asks nothing', t => {
   const before = box.snapshot()
   const again = box.run(folder, ['setup', 'whats-next'])
   assert.equal(again.code, 0, again.err)
-  assert.match(again.out, /Already up to date\n {2}master-agent-skill\n {2}whats-next\n/)
+  assert.match(again.out, /Already up to date\n {2}master-agent-instructions\n {2}whats-next\n/)
   assert.match(again.out, /Nothing to change/)
   assert.deepEqual(box.snapshot(), before)
 })
@@ -210,7 +210,7 @@ test('a checkout in the skills folder is used where it is', t => {
   const before = box.snapshot(SKILLS)
   const result = box.run(folder, ['setup', '--yes'])
   assert.equal(result.code, 0, result.err)
-  assert.match(result.out, /Already up to date\n {2}master-agent-skill/)
+  assert.match(result.out, /Already up to date\n {2}master-agent-instructions/)
   assert.deepEqual(box.snapshot(SKILLS), before)
   assert.ok(box.exists(AGENTS))
 })
@@ -218,10 +218,10 @@ test('a checkout in the skills folder is used where it is', t => {
 test('a linked checkout is used through its link', t => {
   const box = makeSandbox(t)
   const { folder } = box.download('work')
-  box.link(`${SKILLS}/master-agent-skill`, 'work/master-agent-skill')
+  box.link(`${SKILLS}/master-agent-instructions`, 'work/master-agent-instructions')
   const result = box.run(folder, ['setup', '--yes'])
   assert.equal(result.code, 0, result.err)
-  assert.match(box.snapshot()[`${SKILLS}/master-agent-skill`], /^link to /)
+  assert.match(box.snapshot()[`${SKILLS}/master-agent-instructions`], /^link to /)
   assert.match(box.run(folder, ['status']).out, /Every chat {5}On/)
 })
 
@@ -236,7 +236,7 @@ test('another Codex folder keeps its own skills, lines and record', t => {
   assert.equal(result.code, 0, result.err)
   assert.deepEqual(box.snapshot('home/.codex'), before)
 
-  const installed = join(codexHome, 'skills/master-agent-skill')
+  const installed = join(codexHome, 'skills/master-agent-instructions')
   const status = JSON.parse(box.run(installed, ['status', '--json']).out)
   assert.equal(status.codexHome, codexHome)
   assert.equal(status.startup.reason, 'already on')
@@ -257,11 +257,11 @@ test('a linked checkout can take out its own lines, wherever it was set up', t =
   ]
   for (const [agent, name, options] of cases) {
     const file = `${agent}/${name}`
-    box.link(`${agent}/skills/master-agent-skill`, 'work/master-agent-skill')
+    box.link(`${agent}/skills/master-agent-instructions`, 'work/master-agent-instructions')
     box.write(file, 'Mine.\n')
     const setup = box.run(folder, ['setup', ...options, '--yes'])
     assert.equal(setup.code, 0, setup.err)
-    assert.match(box.read(file), /master-agent-skill:start/)
+    assert.match(box.read(file), /master-agent-instructions:start/)
     assert.match(box.run(folder, ['setup', ...options]).out, /Nothing to change/)
     pasteCommandFrom(box, file)
     assert.equal(box.read(file), 'Mine.\n')
@@ -269,20 +269,20 @@ test('a linked checkout can take out its own lines, wherever it was set up', t =
   }
 })
 
-test('Master Agent Skill is not added beside a copy that Codex already has', t => {
+test('Master Agent Instructions is not added beside a copy that Codex already has', t => {
   const box = makeSandbox(t)
   const { folder } = box.download()
-  box.writeSkill('home/.agents/skills/master-agent-skill', { description: 'Added by another installer.' })
+  box.writeSkill('home/.agents/skills/master-agent-instructions', { description: 'Added by another installer.' })
   const before = box.snapshot()
   const stopped = box.run(folder, ['setup', '--yes'])
   assert.equal(stopped.code, 1)
-  assert.match(stopped.err, /Master Agent Skill is already in ~\/\.agents\/skills\. .*--skills-dir ~\/\.agents\/skills/)
+  assert.match(stopped.err, /Master Agent Instructions is already in ~\/\.agents\/skills\. .*--skills-dir ~\/\.agents\/skills/)
   assert.deepEqual(box.snapshot(), before)
 
   const setup = box.run(folder, ['setup', '--skills-dir', '~/.agents/skills', '--yes'])
   assert.equal(setup.code, 0, setup.err)
-  assert.match(setup.out, /Left as is\n {2}master-agent-skill is already at ~\/\.agents\/skills\/master-agent-skill/)
-  assert.match(box.read(AGENTS), /read `~\/\.agents\/skills\/master-agent-skill\/SKILL\.md`/)
+  assert.match(setup.out, /Left as is\n {2}master-agent-instructions is already at ~\/\.agents\/skills\/master-agent-instructions/)
+  assert.match(box.read(AGENTS), /read `~\/\.agents\/skills\/master-agent-instructions\/SKILL\.md`/)
   assert.ok(!box.exists(SKILLS))
 })
 
@@ -291,7 +291,7 @@ test('CODEX_HOME chooses the folder too', t => {
   const { folder } = box.download()
   const codexHome = join(box.home, 'other-codex')
   assert.equal(box.run(folder, ['setup', '--yes'], { env: { CODEX_HOME: codexHome } }).code, 0)
-  assert.ok(box.exists('home/other-codex/skills/master-agent-skill/SKILL.md'))
+  assert.ok(box.exists('home/other-codex/skills/master-agent-instructions/SKILL.md'))
   assert.ok(!box.exists('home/.codex'))
 })
 
@@ -300,12 +300,12 @@ test('a different skills folder is remembered by the installed copy', t => {
   const { folder, skill } = box.download()
   const skillsDir = join(box.home, '.agents/skills')
   assert.equal(box.run(folder, ['setup', '--skills-dir', skillsDir, '--yes']).code, 0)
-  assert.ok(box.exists('home/.agents/skills/master-agent-skill/SKILL.md'))
+  assert.ok(box.exists('home/.agents/skills/master-agent-instructions/SKILL.md'))
   assert.ok(!box.exists(SKILLS))
   assert.match(box.read(AGENTS), /startup off --codex-home ~\/\.codex -->/)
 
   box.publish(skill('whats-next'), { 'SKILL.md': writeSkillText('whats-next') })
-  const installed = join(skillsDir, 'master-agent-skill')
+  const installed = join(skillsDir, 'master-agent-instructions')
   assert.equal(box.run(installed, ['add', 'whats-next', '--yes']).code, 0)
   assert.ok(box.exists('home/.agents/skills/whats-next/SKILL.md'))
   assert.ok(!box.exists(SKILLS))
@@ -326,22 +326,22 @@ test('Codex and Claude Code can both be set up, each with its own lines', t => {
   const args = command.split(' ').slice(2).map(part => part.replace(/^~/, box.home))
   const setup = box.run(folder, [...args, '--yes'])
   assert.equal(setup.code, 0, setup.err)
-  assert.match(box.read(claude), /^For Claude\.\n\n<!-- master-agent-skill:start -->[^]+read `~\/\.claude\/skills\/master-agent-skill\/SKILL\.md`/)
+  assert.match(box.read(claude), /^For Claude\.\n\n<!-- master-agent-instructions:start -->[^]+read `~\/\.claude\/skills\/master-agent-instructions\/SKILL\.md`/)
   assert.equal(box.read(AGENTS), codexLines)
 
   // The copy in Claude Code's folder keeps working on that folder, and still finds Codex's skills.
-  const installed = join(box.home, '.claude/skills/master-agent-skill')
-  box.writeSkill(`${SKILLS}/bread`, { description: 'Bake bread.' })
-  assert.equal(JSON.parse(box.run(installed, ['find', 'bake bread', '--json']).out).installed[0].source, 'Codex')
+  const installed = join(box.home, '.claude/skills/master-agent-instructions')
+  box.writeSkill(`${SKILLS}/response-preferences`, { description: 'Style replies.' })
+  assert.equal(JSON.parse(box.run(installed, ['find', 'style replies', '--json']).out).installed[0].source, 'Codex')
   assert.equal(box.run(installed, ['add', 'whats-next', '--yes']).code, 0)
   assert.ok(box.exists('home/.claude/skills/whats-next/SKILL.md'))
   assert.ok(!box.exists(`${SKILLS}/whats-next`))
-  assert.match(box.run(installed, ['status']).out, /master-agent-skill, in ~\/\.codex\/skills\n {2}master-agent-skill\n {2}whats-next\n/)
+  assert.match(box.run(installed, ['status']).out, /master-agent-instructions, in ~\/\.codex\/skills\n {2}master-agent-instructions\n {2}whats-next\n/)
 
   assert.equal(box.run(installed, ['startup', 'off', '--yes']).code, 0)
   assert.equal(box.read(claude), 'For Claude.\n')
   assert.equal(box.read(AGENTS), codexLines)
-  assert.match(box.run(join(box.codexHome, 'skills/master-agent-skill'), ['status']).out, /Every chat {5}On\n/)
+  assert.match(box.run(join(box.codexHome, 'skills/master-agent-instructions'), ['status']).out, /Every chat {5}On\n/)
 })
 
 test('leaving startup alone is remembered', t => {
@@ -354,7 +354,7 @@ test('leaving startup alone is remembered', t => {
   assert.match(later.out, /Startup is off/)
   assert.equal(box.read(AGENTS), 'Mine.\n')
   assert.equal(box.run(folder, ['startup', 'on', '--yes']).code, 0)
-  assert.match(box.read(AGENTS), /^Mine\.\n\n<!-- master-agent-skill:start -->/)
+  assert.match(box.read(AGENTS), /^Mine\.\n\n<!-- master-agent-instructions:start -->/)
 })
 
 test('a second setup waits its turn, and a crashed one is cleared', t => {
@@ -382,23 +382,25 @@ test('a second setup waits its turn, and a crashed one is cleared', t => {
 test('a damaged record stops changes but not finding', t => {
   const box = makeSandbox(t)
   const { folder } = box.download()
-  box.writeSkill(`${SKILLS}/bread`, { description: 'Bake bread.' })
+  box.writeSkill(`${SKILLS}/response-preferences`, { description: 'Style replies.' })
   box.write(`${STATE}/installs.json`, '{ not finished')
   const before = box.snapshot()
   const result = box.run(folder, ['setup', '--yes'])
   assert.equal(result.code, 1)
   assert.match(result.err, /installs\.json can't be read, so nothing was changed/)
   assert.deepEqual(box.snapshot(), before)
-  assert.match(box.run(folder, ['find', 'bake bread']).out, /^1 installed skill fits “bake bread”\n\nbread\n/)
+  assert.match(box.run(folder, ['find', 'style replies']).out, /^1 installed skill fits “style replies”\n\nresponse-preferences\n/)
 })
 
 test('skills with their own steps are linked, never copied', t => {
   const box = makeSandbox(t)
-  const { folder, skill } = box.download()
-  const guide = skill('magic-wand-wiring')
-  const result = box.run(folder, ['add', 'magic-wand-wiring', '--yes'])
+  const { folder, skill } = box.download('download', skills => [
+    ...skills, {...skills[0], id:'talk', name:'talk', path:'skills/talk', mode:'guide', needs:['Open the talk project']}
+  ])
+  const guide = skill('talk')
+  const result = box.run(folder, ['add', 'talk', '--yes'])
   assert.equal(result.code, 0, result.err)
-  assert.match(result.out, /With their own setup\n {2}magic-wand-wiring\. Open the magic-wand project/)
+  assert.match(result.out, /With their own setup\n {2}talk\. Open the talk project/)
   assert.ok(result.out.includes(`${guide.repository}/tree/${guide.revision}`))
   assert.deepEqual(box.snapshot(), {})
   assert.deepEqual(box.gitCalls(), [])
@@ -413,13 +415,13 @@ test('commands that make no sense explain themselves and change nothing', t => {
     [['add'], 2, /Name the skills to add/],
     [['add', 'whats-next', '--no-startup'], 2, /--no-startup doesn't work with add/],
     [['add', 'whats-nxt', '--yes'], 1, /whats-nxt isn't in the catalogue\. Closest names are whats-next/],
-    [['add', 'agent-bridge', 'self-reload-plugins', '--yes'], 1, /self-reload-plugins could mean self-reload-plugins-mac, self-reload-plugins-windows/],
+    [['add', 'unrelated', 'another', '--yes'], 1, /unrelated isn't in the catalogue/],
     [['update', 'whats-next', '--yes'], 1, /whats-next wasn't added by this tool/],
     [['update', 'whats-next', '--revision', 'main', '--yes'], 2, /--revision needs a full 40-character commit/],
     [['remove', 'whats-next', '--yes'], 1, /whats-next wasn't added by this tool/],
     [['startup', 'maybe'], 2, /Use startup on or startup off/],
     [['find'], 2, /Say what you want to do/],
-    [['find', 'bread', '--limit', 'none'], 1, /--limit needs a whole number/]
+    [['find', 'response-preferences', '--limit', 'none'], 1, /--limit needs a whole number/]
   ]
   for (const [args, code, message] of cases) {
     const result = box.run(folder, args)
@@ -447,4 +449,28 @@ test('nothing from a download is ever run', t => {
   assert.equal(box.run(folder, ['find', 'what next'], { env }).code, 0)
   assert.ok(box.exists(`${SKILLS}/whats-next/install.sh`))
   assert.ok(!box.exists('it-ran'))
+})
+
+test('an older router blocks setup until retired, retaining previous records and startup preferences', t => {
+  const box = makeSandbox(t)
+  const {folder} = box.download()
+  const old = 'master-agent-skill'
+  box.writeSkill(`${SKILLS}/${old}`)
+  const before = box.snapshot()
+  const result = box.run(folder, ['setup','--yes'])
+  assert.equal(result.code, 1)
+  assert.match(result.err, /Upgrading from version 1/)
+  assert.deepEqual(box.snapshot(), before)
+})
+
+test('a previous private scope excludes unrelated skills even with overlapping descriptions', t => {
+  const box = makeSandbox(t)
+  const {folder} = box.download()
+  box.writeSkill(`${SKILLS}/unrelated`, {description:'format written replies'})
+  box.writeSkill(`${SKILLS}/my-tone`, {description:'format written replies'})
+  box.write('home/.codex/master-agent-skill/roots.json', JSON.stringify({communication:['my-tone']}))
+  const result = box.run(folder, ['list','--json'])
+  assert.deepEqual(JSON.parse(result.out).skills.map(s=>s.name),['my-tone'])
+  assert.equal(box.run(folder, ['setup','--yes']).code,0)
+  assert.ok(box.exists('home/.codex/master-agent-skill/installs.json'))
 })

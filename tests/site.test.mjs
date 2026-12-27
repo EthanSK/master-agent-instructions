@@ -1,3 +1,4 @@
+import footer from '../site/footer.json' with {type:'json'}
 // Checks the built website and the documents, without a browser.
 //
 // It fails when docs/ is out of date, so a forgotten build is noticed. It also catches
@@ -16,11 +17,7 @@ import { matchSkills } from '../scripts/lib/match.mjs'
 import { linkToSkill } from '../scripts/lib/selection.mjs'
 import { REPOSITORY, writeAgentPrompt, writeSetupCommands } from '../scripts/lib/setup-command.mjs'
 import { BASE } from '../scripts/preview.mjs'
-import { listCharacters } from '../site/drawing/lettering.mjs'
-import { COLOURS } from '../site/drawing/scenes.mjs'
-import { projectOf } from '../site/groups.mjs'
 import { EXAMPLES, SITE_URL, writeIndexPage } from '../site/page.mjs'
-import { LAYOUT } from './helpers/page.mjs'
 import { PROJECT, makeSandbox } from './helpers/sandbox.mjs'
 import { parseHtml } from './helpers/small-dom.mjs'
 
@@ -49,7 +46,7 @@ test('every link, label and file on both pages leads somewhere', () => {
       for (const address of [element.getAttribute('href'), element.getAttribute('src')]) {
         if (address === null) continue
         if (address.startsWith('#')) mustExist(address.slice(1))
-        else if (address.startsWith('https://')) assert.ok(address.startsWith('https://github.com/EthanSK/') || address.startsWith(SITE_URL), address)
+        else if (address.startsWith('https://')) assert.ok(address.startsWith('https://github.com/EthanSK/') || address.startsWith(SITE_URL) || address===footer.source || footer.links.some(([,url])=>address===url), address)
         else mustBeBuilt(name, address)
       }
     }
@@ -62,7 +59,7 @@ test('every link, label and file on both pages leads somewhere', () => {
 
 /** GitHub Pages shows 404.html at any address, so only full addresses work there. — Claude Opus 5.6 */
 function mustBeBuilt(from, address) {
-  if (address === BASE) return
+  if (address === BASE || address === new URL(SITE_URL).pathname) return
   if (from === '404.html') assert.ok(address.startsWith(BASE), `${from} needs the full address of ${address}`)
   const [name, version] = address.replace(BASE, '').split('?v=')
   assert.ok(site.has(name), `${from} asks for ${name}, which isn't built`)
@@ -97,7 +94,7 @@ test('headings are in order and every control has a name', () => {
     const levels = page.querySelectorAll('h1, h2, h3, h4').map(heading => Number(heading.localName[1]))
     assert.equal(levels.filter(level => level === 1).length, 1, name)
     levels.forEach((level, index) => assert.ok(level <= (levels[index - 1] ?? 0) + 1, `${name} skips a heading level before number ${index + 1}`))
-    for (const control of page.querySelectorAll('a, button')) assert.ok((control.getAttribute('aria-label') ?? control.textContent).trim(), `${name} has a <${control.localName}> without a name`)
+    for (const control of page.querySelectorAll('a, button')) if (!control.closest('template')) assert.ok((control.getAttribute('aria-label') ?? control.textContent).trim(), `${name} has a <${control.localName}> without a name`)
     for (const button of page.querySelectorAll('button')) assert.equal(button.getAttribute('type'), 'button', 'it would submit the form around it')
     for (const input of page.querySelectorAll('input')) assert.ok(input.closest('label') ?? page.querySelector(`label[for="${input.id}"]`), `${name} has an input without a label`)
     for (const image of page.querySelectorAll('img')) assert.ok(image.hasAttribute('alt'), name)
@@ -106,21 +103,21 @@ test('headings are in order and every control has a name', () => {
 
 test('every skill in the catalogue is there once, with links to its exact version', () => {
   const ids = skills.map(skill => skill.id).sort()
-  assert.deepEqual(home.querySelectorAll('.jack').map(jack => jack.dataset.skill).sort(), ids)
-  assert.deepEqual(home.querySelectorAll('.list .skill').map(entry => entry.dataset.id).sort(), ids)
+  assert.deepEqual(home.querySelectorAll('.tab').map(tab => tab.dataset.skill).sort(), ids)
+  assert.deepEqual(home.querySelectorAll('.stage .skill').map(entry => entry.dataset.id).sort(), ids)
   assert.deepEqual(home.querySelectorAll('.choices input[name="skill"]').map(box => box.value).sort(), skills.filter(skill => skill.mode === 'install').map(skill => skill.id).sort())
   for (const skill of skills) {
     const entry = home.querySelector(`#skill-${skill.id}`)
-    assert.equal(entry.querySelector('.skill-about').textContent, skill.description)
+    assert.equal(entry.querySelector('.skill-about').dataset.description, skill.description)
     const links = entry.querySelectorAll('a').map(link => link.getAttribute('href'))
     for (const address of Object.values(linkToSkill(skill))) assert.ok(links.includes(address), address)
-    for (const text of [...skill.needs, ...skill.requires]) assert.ok(entry.textContent.includes(text), `${skill.id} needs ${text}`)
+    for (const text of [...skill.needs]) assert.ok(entry.textContent.includes(text), `${skill.id} needs ${text}`)
     assert.equal(Boolean(entry.querySelector('[data-add]')), skill.mode === 'install', skill.id)
-    // Voice control only works if the spoken name contains what's on screen.
-    const jack = home.querySelector(`#jack-${skill.id}`)
-    assert.ok(jack.getAttribute('aria-label').includes(jack.querySelector('.jack-label').textContent), skill.id)
+    assert.equal(entry.dataset.requires,skill.requires.join(' '))
+    assert.ok(entry.querySelector('.skill-preview').textContent.trim())
+    assert.ok(home.querySelector(`#tab-${skill.id} .tab-name`).textContent.trim())
   }
-  assert.equal(home.querySelector('#status').textContent, `${skills.length} public skills from ${new Set(skills.map(projectOf)).size} projects`)
+  assert.equal(home.querySelector('#status').textContent, `${skills.length} skills`)
 })
 
 test('the examples find a skill, and show off different ones', () => {
@@ -136,55 +133,14 @@ test('a description can never add its own HTML', () => {
   const changed = skills.map(skill => ({ ...skill, description, needs: [description] }))
   const page = parseHtml(writeIndexPage({ skills: changed }, { asset: name => name, scripts: ['app.js'] }))
   assert.equal(page.querySelectorAll('img').length, home.querySelectorAll('img').length)
-  assert.equal(page.querySelectorAll('script').length, 1)
-  for (const text of page.querySelectorAll('.skill-about')) assert.equal(text.textContent, description)
+  assert.equal(page.querySelectorAll('script').length, 2)
+  for (const text of page.querySelectorAll('.skill-about')) assert.equal(text.dataset.description, description)
 })
 
-test('the page and the drawn images use the same colours, and text stands out from them', () => {
-  for (const [name, colour] of Object.entries(COLOURS)) assert.equal(readValue(':root', `--${name}`), colour, name)
-  const root = name => readValue(':root', `--${name}`)
-  const paper = name => readValue('.paper,\n.tip', `--${name}`)
-  // Each is tried on the background that shows it least: the lightest panel and the darkest paper.
-  const [panel, sheet] = ['#2c5047', '#e9dec5']
-  assert.ok(styles.includes(panel) && styles.includes(sheet), 'these colours have changed in styles.css')
-  const pairs = [[root('paint'), panel], [root('dim'), panel], [root('ink'), sheet], [paper('quiet'), sheet], [root('ink'), root('cord')], ['#5d6a63', root('paint')]]
-  for (const [text, background] of pairs) assert.ok(contrast(text, background) >= 4.5, `${text} on ${background} is ${contrast(text, background).toFixed(2)}`)
-})
-
-test('the pretend browser places things where styles.css does', () => {
-  const [size, line] = readValue('.group-name', 'font').match(/600 ([\d.]+)rem\/([\d.]+)/).slice(1).map(Number)
-  const [rowGap, columnGap] = readValue('.jacks,\n.small-groups', 'gap').split(' ').map(toPixels)
-  const expected = {
-    heading: size * 16 * line,
-    headingGap: toPixels(readValue('.group-name', 'margin-bottom')),
-    jack: toPixels(readValue('.jack', 'min-height')),
-    socket: toPixels(readValue('.socket', 'width')),
-    labelGap: toPixels(readValue('.jack', 'gap')),
-    rowGap,
-    columnGap,
-    groupGap: toPixels(readValue('.board', 'row-gap')),
-    cordWidth: Number(readValue('.cord-edge', 'stroke-width'))
-  }
-  assert.deepEqual(Object.keys(LAYOUT), Object.keys(expected))
-  for (const [name, pixels] of Object.entries(expected)) assert.ok(Math.abs(LAYOUT[name] - pixels) < 0.2, `LAYOUT.${name} is ${LAYOUT[name]}, styles.css says ${pixels}`)
-  assert.equal(readValue('.small-groups', 'row-gap'), readValue('.board', 'row-gap'))
-  // The other numbers in layOut().
-  assert.equal(readValue(':root', '--duct'), 'clamp(1.25rem, 4vw, 2.75rem)')
-  assert.equal(readValue('.wrap', 'max-width'), 'calc(78rem + 2 * var(--duct))')
-  assert.match(styles, /'board ticket' 1fr \/ minmax\(0, 1fr\) 22\.5rem;\n {4}column-gap: clamp\(1\.75rem, 3vw, 3rem\);/)
-  for (const [width, columns] of [[40, 3], [76, 4]]) assert.match(styles, new RegExp(`@media \\(width >= ${width}rem\\) \\{\\n {2}\\.board \\{\\n {4}--columns: ${columns};`))
-})
-
-test('the drawn letters cover every heading, label and button', () => {
-  const drawn = new Set([...listCharacters(), ' ', '\n'])
-  const missing = text => [...text].filter(character => !drawn.has(character)).join('')
-  for (const [name, page] of Object.entries(pages)) {
-    for (const element of page.querySelectorAll('h1, h2, h3, legend, .brand, .nav, .motion, .label-row, .group-name, .jack-label, .choice-name, .push, .key, .switch, .field label')) {
-      assert.equal(missing(element.textContent), '', `${name} “${element.textContent.trim()}”`)
-    }
-  }
-  // Set by scripts.
-  assert.equal(missing('Copied, Text selected, Added to setup, Needed by, Only on macOS, Linux or Windows, Play motion, No skills found'), '')
+test('the landing page keeps its illustrated navigation offline and supports the shared live footer',()=>{
+  assert.deepEqual(home.querySelectorAll('a.world[href]').map(a=>a.getAttribute('href')),footer.links.map(([,url])=>url))
+  assert.equal(home.querySelectorAll('script').filter(el=>el.getAttribute('src')===footer.source).length,1)
+  assert.ok(styles.includes('prefers-reduced-motion'))
 })
 
 test('the wording follows the project’s rules', () => {
@@ -213,7 +169,7 @@ test('nothing private is in any public file', () => {
   const files = listPublicFiles()
   assert.ok(files.length > 60)
   for (const file of files) {
-    if (['.png', '.woff'].includes(extname(file))) continue
+    if (['.png', '.webp'].includes(extname(file))) continue
     for (const [what, pattern] of Object.entries(PRIVATE)) assert.equal(read(file).match(pattern)?.[0], undefined, `${file} has ${what}`)
   }
 })
@@ -277,27 +233,6 @@ function listPublicFiles(folder = '') {
 }
 
 /** Reads one value from styles.css. The selector has to be written exactly as it is there. — Claude Opus 5.6 */
-function readValue(selector, property) {
-  const rules = styles.split(`\n${selector} {\n`).slice(1).map(text => text.split('\n}')[0])
-  const value = rules.flatMap(rule => rule.match(new RegExp(`^ {2}${property}: (.+);$`, 'm'))?.[1] ?? [])[0]
-  assert.ok(value, `styles.css has no ${property} for ${selector}`)
-  return value
-}
-
-function toPixels(rem) {
-  return parseFloat(rem) * 16
-}
-
-/** The way WCAG measures it, from 1 for the same colour to 21 for black on white. — Claude Opus 5.6 */
-function contrast(a, b) {
-  const [light, dark] = [a, b].map(colour => {
-    const [red, green, blue] = [1, 3, 5].map(at => parseInt(colour.slice(at, at + 2), 16) / 255).map(value => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
-    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
-  }).sort((x, y) => y - x)
-  return (light + 0.05) / (dark + 0.05)
-}
-
-/** Turns headings into the anchors GitHub gives them. — Claude Opus 5.6 */
 function listAnchors(markdown) {
   return [...markdown.matchAll(/^#+ (.+)$/gm)].map(([, heading]) => heading.toLowerCase().replace(/[^\w\s-]/g, '').trim().replaceAll(' ', '-'))
 }

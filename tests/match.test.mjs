@@ -12,14 +12,8 @@ test('ordinary requests reach the right skill in the real catalogue', () => {
     'make replies easier to scan': 'response-preferences',
     'what should I do next': 'whats-next',
     'recover the dictation I lost': 'recover-missed-speech',
-    'transcribe a voice note': 'deepgram-stt',
-    'plan an air fryer dinner': 'agentic-air-frying',
-    'make a Rekordbox playlist': 'agent-flow-rekordbox',
-    'solder the magic wand': 'magic-wand-wiring',
-    "my windows won't restore": 'repair-stay-window-layouts',
-    'review my code before I commit': 'pre-commit-codex-review',
-    'debug a local web app': 'local-web-debug-mode',
-    'expand short links': 'repost-url-expand'
+    'live Voice interruptions': 'voice-mode-skill',
+    'learn about the kinds of things the user wants': 'learned-user-preferences'
   }
   const reached = Object.fromEntries(
     Object.keys(expected).map(request => [request, matchSkills(request, skills, { limit: 1 })[0]?.skill.id])
@@ -36,13 +30,13 @@ test('a skill named in the request always comes first', () => {
 })
 
 test('results say which words matched', () => {
-  const [best] = matchSkills('Please repair my broken window layouts', skills)
-  assert.equal(best.skill.id, 'repair-stay-window-layouts')
-  assert.deepEqual(best.words, ['repair', 'broken', 'window', 'layouts'])
+  const [best] = matchSkills('Please recover missed dictation', skills)
+  assert.equal(best.skill.id, 'recover-missed-speech')
+  assert.deepEqual(best.words, ['recover', 'missed', 'dictation'])
 })
 
 test('small typos and unfinished words still match', () => {
-  assert.equal(matchSkills('rekordbx', skills)[0].skill.id, 'agent-flow-rekordbox')
+  assert.equal(matchSkills('dictaton', skills)[0].skill.id, 'recover-missed-speech')
   assert.equal(matchSkills('dictat', skills)[0].skill.id, 'recover-missed-speech')
 })
 
@@ -54,7 +48,7 @@ test('a request with nothing useful in it matches nothing', () => {
 })
 
 test('results stay in the same order and respect the limit', () => {
-  const first = matchSkills('magic wand', skills)
-  assert.deepEqual(matchSkills('magic wand', [...skills].reverse()).map(r => r.skill.id), first.map(r => r.skill.id))
-  assert.equal(matchSkills('magic wand', skills, { limit: 2 }).length, 2)
+  const first = matchSkills('voice', skills)
+  assert.deepEqual(matchSkills('voice', [...skills].reverse()).map(r => r.skill.id), first.map(r => r.skill.id))
+  assert.equal(matchSkills('voice', skills, { limit: 2 }).length, 2)
 })

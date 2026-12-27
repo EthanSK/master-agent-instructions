@@ -4,226 +4,47 @@
 // not how it looks. Run with `node --test tests/page.test.mjs`. — Claude Opus 5.6
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { chooseNext } from '../site/client/demo.mjs'
 import { placeTip } from '../site/client/hints.mjs'
 import { guessPlatform } from '../site/client/setup.mjs'
-import { LAYOUT, makeStorage, openPage, settle } from './helpers/page.mjs'
+import { makeStorage, openPage, settle } from './helpers/page.mjs'
 
-test('a typed request lights the skills that fit and fills in the ticket', async t => {
-  const page = await openPage(t)
-  assert.match(page.text('#status'), /^\d+ public skills from \d+ projects$/)
-  page.ask('solder the magic wand')
-  page.animate()
-
-  assert.match(page.text('#status'), /^\d+ skills fit\. Closest is magic-wand-wiring$/)
-  assert.equal(page.text('#ticket-from'), 'Closest to “solder the magic wand”')
-  assert.equal(page.text('#ticket-name'), 'magic-wand-wiring')
-  assert.match(page.text('#ticket-body'), /guide soldering/)
-  assert.equal(page.location.hash, '#ask=solder+the+magic+wand')
-
-  const jack = page.find('#jack-magic-wand-wiring')
-  assert.equal(jack.dataset.fit, '3')
-  assert.equal(jack.getAttribute('aria-selected'), 'true')
-  assert.equal(page.document.querySelectorAll('.jack[aria-selected="true"]').length, 1)
-  assert.equal(page.document.querySelectorAll('.jack[tabindex="0"]').length, 1)
-  assert.ok(page.find('.board').hasAttribute('data-asked'))
-  assert.ok(isAt(page, page.cord().at(-1), jack), 'the plug is in the socket')
-  assert.equal(page.find('#cord').dataset.state, 'plugged')
-})
-
-test('the cord never crosses a name, in any layout', async t => {
-  for (const width of [375, 768, 1024, 1440]) {
-    await t.test(`${width} pixels wide`, async t => {
-      const page = await openPage(t, { width, reducedMotion: true })
-      const names = page.document.querySelectorAll('.board .jack-label, .board .group-name').map(name => ({ text: name.textContent, box: inSection(page, name) }))
-      for (const jack of page.document.querySelectorAll('.jack')) {
-        jack.click()
-        const points = page.cord()
-        assert.ok(isAt(page, points.at(-1), jack), jack.dataset.skill)
-        for (const [x, y] of points) {
-          assert.ok(x > LAYOUT.cordWidth / 2, `${jack.dataset.skill} leaves the page at ${x}`)
-          const crossed = names.find(({ box }) => touches(x, y, box, LAYOUT.cordWidth / 2))
-          assert.equal(crossed?.text, undefined, `the cord to ${jack.dataset.skill} at ${x}, ${y}`)
-        }
-      }
-    })
-  }
-})
-
-test('the cord moves smoothly from where it is, even when it is interrupted', async t => {
-  const page = await openPage(t)
-  page.ask('solder the magic wand')
-  page.animate(200)
-  assert.equal(page.find('#cord').dataset.state, 'moving')
-  assert.ok(page.document.querySelectorAll('.spark').every(spark => spark.hidden))
-  page.ask('plan an air fryer dinner')
-  const before = page.cord().length
-  page.animate(16)
-  assert.ok(Math.abs(page.cord().length - before) < 30, 'no jump')
-  // A change of layout part way through must not cut the movement short.
-  page.resize()
-  assert.equal(page.find('#cord').dataset.state, 'moving')
-  page.animate()
-  assert.ok(isAt(page, page.cord().at(-1), page.find('#jack-agentic-air-frying')))
-  assert.ok(page.document.querySelectorAll('.spark').every(spark => !spark.hidden && spark.style.offsetPath.startsWith('path("M')))
-})
-
-test('choosing a jack plugs into it and shows the words that would reach it', async t => {
-  const page = await openPage(t)
-  page.click(page.find('#jack-gong-room .jack-label'))
-  assert.equal(page.text('#ticket-name'), 'gong-room')
-  assert.equal(page.text('#ticket-from'), 'From gong-room')
-  assert.equal(page.find('#ask').placeholder, 'use gong-room')
-  assert.equal(page.location.hash, '#skill=gong-room')
-  assert.ok(!page.find('.board').hasAttribute('data-asked'))
-
-  // With a request still in the field, the ticket says if the choice fits it.
-  page.ask('magic wand')
-  page.click(page.find('#jack-magic-wand-dev'))
-  assert.match(page.text('#ticket-from'), /^(Closest to|Also fits) “magic wand”$/)
-  page.click(page.find('#jack-deepgram-stt'))
-  assert.equal(page.text('#ticket-from'), 'From claude-code-deepgram-stt-skill')
-  assert.equal(page.location.hash, '#ask=magic+wand&skill=deepgram-stt')
-})
-
-test('arrow keys move the way the board looks', async t => {
-  const page = await openPage(t)
-  const jacks = page.document.querySelectorAll('.jack')
-  const press = (key, expected) => {
-    const event = page.press(page.document.activeElement, key)
-    assert.equal(page.document.activeElement.dataset.skill, expected.dataset.skill, key)
-    assert.equal(page.text('#ticket-name'), expected.dataset.skill)
-    assert.ok(event.defaultPrevented)
-  }
-  page.find('#ask').focus()
-  page.press(page.find('#ask'), 'ArrowDown')
-  assert.equal(page.document.activeElement.getAttribute('aria-selected'), 'true')
-  press('Home', jacks[0])
-  press('ArrowRight', jacks[1])
-  press('ArrowLeft', jacks[0])
-  // Four columns: straight down, then across the gap into the next group.
-  press('ArrowDown', jacks[4])
-  press('ArrowDown', jacks[5])
-  press('ArrowUp', jacks[4])
-  press('End', jacks.at(-1))
-  assert.ok(!page.press(page.document.activeElement, 'ArrowRight').defaultPrevented)
-  assert.ok(!page.press(page.document.activeElement, 'Tab').defaultPrevented)
-})
-
-test('holding an arrow key changes the address once, when it stops', async t => {
-  const page = await openPage(t)
-  const jacks = page.document.querySelectorAll('.jack')
-  page.find('#ask').focus()
-  page.press(page.find('#ask'), 'ArrowDown')
-  const hold = (key, times) => {
-    for (let press = 0; press < times; press++) {
-      page.press(page.document.activeElement, key)
-      page.wait(30)
+for (const width of [375,768,1440]) {
+  test(`search, clear, and every fleet tab at ${width}px`, async t=>{
+    const page=await openPage(t,{width})
+    page.ask('missed dictation')
+    assert.equal(page.find('.tab[aria-selected="true"]').dataset.skill, 'recover-missed-speech')
+    page.ask('zzzzz')
+    assert.equal(page.text('#status'),'No skills found')
+    assert.equal(page.find('#advice').hidden,false)
+    page.click(page.find('#clear'))
+    assert.equal(page.find('#ask').value,'')
+    for (const tab of page.document.querySelectorAll('.tab')) {
+      page.click(tab)
+      assert.equal(tab.getAttribute('aria-selected'),'true')
+      assert.equal(page.find('.skill[data-current]').dataset.id,tab.dataset.skill)
+      assert.equal(page.document.querySelectorAll('.berth[data-current]').length,1)
+      assert.ok(page.location.hash.includes(tab.dataset.skill))
     }
+  })
+}
+
+test('keyboard navigation cycles through ships and respects Home and End',async t=>{
+  const page=await openPage(t)
+  const tabs=page.document.querySelectorAll('.tab')
+  page.press(page.find('#ask'),'ArrowDown')
+  for(const [key,i] of [['ArrowRight',1],['Home',0],['ArrowLeft',-1],['ArrowRight',0],['End',-1]]) {
+    page.press(page.document.activeElement,key)
+    assert.equal(page.document.activeElement.dataset.skill,tabs.at(i).dataset.skill)
+    assert.equal(tabs.at(i).getAttribute('aria-selected'),'true')
   }
-  // The pretend browser throws at Safari's limit.
-  for (let lap = 0; lap < 3; lap++) {
-    hold('ArrowRight', jacks.length)
-    hold('ArrowLeft', jacks.length)
-  }
-  assert.equal(page.location.hash, '')
-  page.wait(500)
-  assert.equal(page.location.hash, `#skill=${jacks[0].dataset.skill}`)
-
-  // Leaving straight after a change still saves it.
-  page.press(page.document.activeElement, 'ArrowRight')
-  page.document.window.dispatch('pagehide')
-  assert.equal(page.location.hash, `#skill=${jacks[1].dataset.skill}`)
 })
 
-test('when nothing fits, the page says what to try and the cord hangs loose', async t => {
-  const page = await openPage(t)
-  page.ask('xyzzy')
-  page.animate()
-  assert.equal(page.text('#status'), 'No skills found')
-  assert.equal(page.text('#ticket-from'), 'For “xyzzy”')
-  assert.equal(page.text('#ticket-name'), 'No skills found')
-  assert.match(page.text('#ticket-body'), /Try the name of an app/)
-  assert.equal(page.document.querySelectorAll('.jack[aria-selected="true"]').length, 0)
-  assert.equal(page.document.querySelectorAll('.jack[tabindex="0"]').length, 1, 'the board can still be reached with Tab')
-  const [x, y] = page.cord().at(-1)
-  assert.ok(x < 44 && y < page.find('.board').rect.top)
-})
-
-test('clearing a request goes back to the example', async t => {
-  const page = await openPage(t)
-  const [from, name] = [page.text('#ticket-from'), page.text('#ticket-name')]
-  assert.ok(page.find('#clear').hidden)
-  page.ask('short links')
-  assert.ok(!page.find('#clear').hidden)
-  page.click(page.find('#clear'))
-  assert.equal(page.document.activeElement, page.find('#ask'))
-  assert.deepEqual([page.text('#ticket-from'), page.text('#ticket-name'), page.location.hash], [from, name, ''])
-  assert.match(page.text('#status'), /public skills from/)
-
-  page.ask('short links')
-  assert.ok(page.press(page.find('#ask'), 'Escape').defaultPrevented)
-  assert.equal(page.find('#ask').value, '')
-  assert.equal(page.text('#ticket-name'), name)
-})
-
-test('examples, Enter and / work from the keyboard', async t => {
-  const page = await openPage(t)
-  const example = page.document.querySelectorAll('[data-example]')[2]
-  page.click(example)
-  assert.equal(page.find('#ask').value, example.dataset.example)
-  page.find('.request').dispatch('submit')
-  assert.equal(page.document.activeElement.getAttribute('aria-selected'), 'true')
-  assert.ok(page.press(page.document.activeElement, '/').defaultPrevented)
-  assert.equal(page.document.activeElement, page.find('#ask'))
-  assert.ok(!page.press(page.find('#ask'), '/').defaultPrevented, 'a slash can still be typed')
-  assert.ok(!page.press(page.document.body, '/', { metaKey: true }).defaultPrevented)
-})
-
-test('the list shows what fits, best first, then puts everything back', async t => {
-  const page = await openPage(t)
-  const readList = () => page.document.querySelectorAll('.list .skill').map(item => item.dataset.id)
-  const everything = readList()
-  page.click(page.find('button[data-view="list"]'))
-  assert.ok(!page.find('#list').hidden && page.find('#board').hidden && page.find('#cord').hidden)
-  assert.equal(page.location.hash, '#view=list')
-  assert.equal(page.find('button[data-view="list"]').getAttribute('aria-pressed'), 'true')
-
-  page.ask('expand short links')
-  const shown = page.document.querySelectorAll('#list-matches .skill').map(item => item.dataset.id)
-  assert.equal(shown[0], 'repost-url-expand')
-  assert.ok(shown.length < everything.length)
-  assert.ok(page.document.querySelectorAll('.list-group').every(group => group.hidden))
-  assert.deepEqual([...readList()].sort(), [...everything].sort(), 'nothing is lost or repeated')
-
-  page.click(page.find('#clear'))
-  assert.deepEqual(readList(), everything)
-  assert.ok(page.find('#list-matches').hidden && page.document.querySelectorAll('.list-group').every(group => !group.hidden))
-  page.click(page.find('button[data-view="board"]'))
-  assert.ok(!page.find('#board').hidden && !page.find('#cord').hidden)
-})
-
-test('a shared link opens the same thing, and other links are left alone', async t => {
-  await t.test('a skill in the list', async t => {
-    const page = await openPage(t, { hash: '#ask=magic+wand&skill=learnings&view=list' })
-    assert.equal(page.find('#ask').value, 'magic wand')
-    assert.equal(page.text('#ticket-name'), 'learnings')
-    assert.equal(page.find('.switchboard').dataset.view, 'list')
-    page.location.hash = '#skill=whats-next'
-    page.document.window.dispatch('hashchange')
-    assert.equal(page.text('#ticket-name'), 'whats-next')
-    assert.equal(page.find('.switchboard').dataset.view, 'board')
+for (const hash of ['#skill-whats-next','#skill=whats-next','#ask=voice&skill=whats-next&view=list']) {
+  test('open a shared link '+hash, async t=>{
+    const page=await openPage(t,{hash})
+    assert.ok(page.find('#skill-whats-next').hasAttribute('data-current'))
   })
-  await t.test('a section', async t => {
-    const page = await openPage(t, { hash: '#setup' })
-    assert.equal(page.location.hash, '#setup')
-  })
-  await t.test('something that does not exist', async t => {
-    const page = await openPage(t, { hash: '#skill=<img src=x>&view=nothing' })
-    assert.notEqual(page.text('#ticket-name'), '<img src=x>')
-    assert.equal(page.find('.switchboard').dataset.view, 'board')
-  })
-})
+}
 
 test('choices change the command, the prompt and every button together', async t => {
   const page = await openPage(t)
@@ -232,16 +53,16 @@ test('choices change the command, the prompt and every button together', async t
   const note = id => page.find(`[data-note="${id}"]`)
   assert.equal(command(), 'node scripts/master.mjs setup')
 
-  page.click(page.find('#jack-voice-mode-skill'))
-  page.click(page.find('#ticket-body [data-add]'))
+  page.click(page.find('#tab-voice-mode-skill'))
+  page.click(page.find('#skill-voice-mode-skill [data-add]'))
   assert.equal(command(), 'node scripts/master.mjs setup voice-mode-skill')
-  assert.equal(page.text('#ticket-body [data-add]'), 'Added to setup')
+  assert.equal(page.text('#skill-voice-mode-skill [data-add]'), 'Added to setup')
   assert.equal(page.text('#skill-voice-mode-skill [data-add]'), 'Added to setup')
   assert.ok(box('whats-next').checked && box('whats-next').disabled)
-  assert.equal(note('whats-next').textContent, 'Needed by voice-mode-skill')
-  page.click(page.find('#jack-whats-next'))
-  assert.equal(page.text('#ticket-body [data-add]'), 'Needed by voice-mode-skill')
-  assert.ok(page.find('#ticket-body [data-add]').disabled)
+  assert.equal(note('whats-next').textContent, 'Needed by Voice Mode Skill')
+  page.click(page.find('#tab-whats-next'))
+  assert.equal(page.text('#skill-whats-next [data-add]'), 'Needed by Voice Mode Skill')
+  assert.ok(page.find('#skill-whats-next [data-add]').disabled)
 
   box('recover-missed-speech').click()
   page.find('#startup').click()
@@ -280,7 +101,7 @@ test('setup choices survive a reload in the same tab', async t => {
     assert.match(page.text('#setup-command'), /setup whats-next --codex-home ~\/work$/)
   })
   await t.test('something unreadable was saved', async t => {
-    const page = await openPage(t, { sessionStorage: makeStorage({ 'master-agent-skill:setup': '{ not finished' }) })
+    const page = await openPage(t, { sessionStorage: makeStorage({ 'master-agent-instructions:setup': '{ not finished' }) })
     assert.match(page.text('#setup-command'), /master\.mjs setup$/)
   })
 })
@@ -346,99 +167,14 @@ test('help opens on hover, can be read and selected, and closes without coming b
   assert.ok(!isOpen(), 'a second click closes it')
 })
 
-test('help opens with keyboard focus, and Escape closes one thing at a time', async t => {
-  const page = await openPage(t, { width: 375 })
-  const tip = page.find('#tip')
-  const isOpen = () => page.document.openPopovers.has(tip)
-  page.document.scrolled = 1100
-  page.click(page.find('#jack-gong-room'))
-  assert.ok(page.find('.ticket-holder').hasAttribute('data-sheet'))
-
-  page.document.isUsingKeyboard = true
-  const button = page.find('#ticket-body [data-help]')
-  button.focus()
-  assert.ok(isOpen())
-  // Focus that was inside the tip goes back to its button, which must not open it again.
-  page.document.activeElement = page.find('#tip-text')
-  page.press(page.document.activeElement, 'Escape')
-  assert.equal(page.document.activeElement, button)
-  assert.ok(!isOpen())
-  assert.ok(page.find('.ticket-holder').hasAttribute('data-sheet'))
-  page.press(button, ' ')
-  assert.ok(isOpen())
-
-  page.press(page.document.body, 'Escape')
-  page.press(page.document.body, 'Escape')
-  assert.ok(!isOpen() && !page.find('.ticket-holder').hasAttribute('data-sheet'))
-})
-
-test('on a small screen the ticket comes to a jack further down', async t => {
-  const page = await openPage(t, { width: 375, height: 700 })
-  page.document.scrolled = 350
-  page.click(page.find('#jack-whats-next'))
-  assert.ok(!page.find('.ticket-holder').hasAttribute('data-sheet'), 'the ticket can already be seen')
-  page.document.scrolled = 1200
-  page.click(page.find('#jack-gong-room'))
-  assert.ok(page.find('.ticket-holder').hasAttribute('data-sheet'))
-  assert.equal(page.find('.ticket-place').style.minHeight, '430px', 'the board stays where it is')
-  page.click(page.find('.ticket-close'))
-  assert.ok(!page.find('.ticket-holder').hasAttribute('data-sheet'))
-  assert.equal(page.find('.ticket-place').style.minHeight, '')
-  assert.equal(page.document.activeElement, page.find('#jack-gong-room'))
-})
-
-test('the demo answers real examples until someone starts using the page', async t => {
-  const page = await openPage(t)
-  const [first] = page.document.querySelectorAll('[data-example]').map(button => button.dataset.example)
-  assert.equal(page.find('#ask').placeholder, first)
-  page.wait(4300)
-  const typing = page.find('#ask').placeholder
-  assert.ok(typing.length < 8, typing)
-  page.wait(3000)
-  const second = page.find('#ask').placeholder
-  assert.equal(page.text('#ticket-from'), `Closest to “${second}”`)
-  assert.notEqual(second, first)
-  assert.equal(page.location.hash, '', 'an example is not something the visitor asked')
-  assert.match(page.text('#status'), /public skills from/)
-
-  // Someone reading the ticket shouldn't have it change under them.
-  page.find('.ticket').dispatch('pointerenter')
-  page.wait(20_000)
-  assert.equal(page.find('#ask').placeholder, second)
-  page.find('.ticket').dispatch('pointerleave')
-  page.wait(1100)
-  assert.notEqual(page.find('#ask').placeholder, second)
-
-  // A half-typed example is finished, not left behind.
-  page.find('.board').dispatch('pointerdown')
-  const last = page.find('#ask').placeholder
-  assert.equal(page.text('#ticket-from'), `Closest to “${last}”`)
-  page.wait(60_000)
-  assert.equal(page.find('#ask').placeholder, last)
-})
-
-test('the demo stays off for reduced motion, small screens and shared links', async t => {
-  for (const options of [{ reducedMotion: true }, { width: 375 }, { hash: '#skill=whats-next' }]) {
-    await t.test(JSON.stringify(options), async t => {
-      const page = await openPage(t, options)
-      const before = page.find('#ask').placeholder
-      page.wait(60_000)
-      assert.equal(page.find('#ask').placeholder, before)
-    })
-  }
-  assert.equal(chooseNext(['a', 'b', 'c'], 0, () => true), 1)
-  assert.equal(chooseNext(['a', 'b', 'c'], 0, request => request === 'c'), 2)
-  assert.equal(chooseNext(['a', 'b', 'c'], 2, () => false), 0)
-})
-
 test('motion follows the visitor’s setting until they choose', async t => {
   const localStorage = makeStorage()
   await t.test('the setting', async t => {
     const page = await openPage(t, { reducedMotion: true, localStorage })
     assert.equal(page.document.documentElement.dataset.motion, 'off')
     assert.equal(page.text('#motion'), 'Play motion')
-    page.ask('solder the magic wand')
-    assert.equal(page.find('#cord').dataset.state, 'plugged', 'the cord goes straight there')
+    page.ask('missed dictation')
+    assert.ok(page.find('#skill-recover-missed-speech').hasAttribute('data-current'))
     page.click(page.find('#motion'))
     assert.equal(page.document.documentElement.dataset.motion, 'on')
     assert.equal(page.text('#motion'), 'Pause motion')
@@ -447,9 +183,9 @@ test('motion follows the visitor’s setting until they choose', async t => {
     const page = await openPage(t, { reducedMotion: true, localStorage })
     assert.equal(page.document.documentElement.dataset.motion, 'on')
     page.scrollAway(true)
-    assert.ok(page.find('.switchboard').hasAttribute('data-away'))
+    assert.ok(page.find('.stage').hasAttribute('data-away'))
     page.scrollAway(false)
-    assert.ok(!page.find('.switchboard').hasAttribute('data-away'))
+    assert.ok(!page.find('.stage').hasAttribute('data-away'))
   })
 })
 
@@ -478,18 +214,3 @@ test('the computer is guessed from what browsers say', () => {
   assert.equal(guessPlatform({ platform: 'Linux x86_64', userAgent: 'Mozilla/5.0 (X11; Linux x86_64)' }), 'linux')
   assert.equal(guessPlatform({ userAgent: 'something new' }), 'darwin')
 })
-
-/** A box in the section's own coordinates, which are the ones the cord uses. — Claude Opus 5.6 */
-function inSection(page, element) {
-  const [origin, box] = [page.find('.switchboard').rect, element.rect]
-  return { left: box.left - origin.left, top: box.top - origin.top, right: box.left + box.width - origin.left, bottom: box.top + box.height - origin.top }
-}
-
-function isAt(page, [x, y], jack) {
-  const socket = inSection(page, jack.querySelector('.socket'))
-  return Math.hypot(x - (socket.left + socket.right) / 2, y - (socket.top + socket.bottom) / 2) < 0.2
-}
-
-function touches(x, y, box, reach) {
-  return x + reach > box.left && x - reach < box.right && y + reach > box.top && y - reach < box.bottom
-}

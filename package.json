@@ -1,14 +1,14 @@
 {
-  "name": "master-agent-skill",
-  "version": "1.0.0",
+  "name": "master-agent-instructions",
+  "version": "2.0.0",
   "private": true,
-  "description": "One skill that points to all my others",
+  "description": "One skill for written replies and live Voice",
   "author": "Ethan S-K",
   "license": "SEE LICENSE IN LICENSE",
-  "homepage": "https://ethansk.github.io/master-agent-skill/",
+  "homepage": "https://ethansk.github.io/master-agent-instructions/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/EthanSK/master-agent-skill.git"
+    "url": "git+https://github.com/EthanSK/master-agent-instructions.git"
   },
   "type": "module",
   "engines": {

@@ -115,9 +115,9 @@ export function writeStartupLines(places) {
   if (places.startupFile !== join(places.codexHome, 'AGENTS.md')) command.push('--startup-file', quoteForShell(show(places.startupFile)))
   return [
     START,
-    '## Master Agent Skill',
+    '## Master Agent Instructions',
     '',
-    `When a request could use a skill, read \`${folder}/SKILL.md\`. It finds the skill that fits and opens it where it's already installed.`,
+    `For written replies and live Voice, read \`${folder}/SKILL.md\`. Follow the communication skills it points to where they’re installed.`,
     '',
     'The rest of this file comes first, including any order or skills chosen here.',
     `<!-- To remove these lines, run: ${command.join(' ')} -->`,
@@ -178,7 +178,7 @@ function useNewlines(lines, text) {
   return text.includes('\r\n') ? lines.replaceAll('\n', '\r\n') : lines
 }
 
-const SKILL_NAME = 'master-agent-skill'
+const SKILL_NAME = 'master-agent-instructions'
 const START = `<!-- ${SKILL_NAME}:start -->`
 const END = `<!-- ${SKILL_NAME}:end -->`
 
