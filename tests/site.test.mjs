@@ -115,7 +115,12 @@ test('every skill in the catalogue is there once, with links to its exact versio
     assert.equal(Boolean(entry.querySelector('[data-add]')), skill.mode === 'install', skill.id)
     assert.equal(entry.dataset.requires,skill.requires.join(' '))
     assert.ok(entry.querySelector('.skill-preview').textContent.trim())
-    assert.ok(home.querySelector(`#tab-${skill.id} .tab-name`).textContent.trim())
+    const tab = home.querySelector(`#tab-${skill.id}`)
+    assert.ok(tab.querySelector('.tab-name').textContent.trim())
+    const summary = tab.querySelector('.tab-description')
+    assert.equal(tab.getAttribute('aria-describedby'),summary.id)
+    assert.ok(summary.textContent.length > 10 && summary.textContent.length < 70)
+    assert.ok(entry.querySelector('.skill-about').textContent.startsWith(summary.textContent))
   }
   assert.equal(home.querySelector('#status').textContent, `${skills.length} skills`)
 })

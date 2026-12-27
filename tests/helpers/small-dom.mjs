@@ -154,6 +154,10 @@ export class SmallElement extends SmallNode {
     }
   }
 
+  scrollIntoView() {
+    this.ownerDocument.lastScrollTarget = this
+  }
+
   /** Focuses the way a keyboard does, unless a pointer was used last. — Claude Opus 5.6 */
   focus() {
     const document = this.ownerDocument

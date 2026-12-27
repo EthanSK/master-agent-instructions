@@ -19,6 +19,13 @@ export const HELP = [
     ]
   },
   {
+    id: 'pins',
+    title: 'Chat Titles and Pins',
+    text: [
+      'Response Preferences names chats. What’s Next helps you review pinned chats in Voice. For automatic pinning and placement, your agent needs separate instructions and access to the sidebar.'
+    ]
+  },
+  {
     id: 'already-installed',
     title: 'Skills You Already Have',
     text: ['They stay exactly as they are, including links and older versions. Setup only adds a skill when you don’t have one with that name.']

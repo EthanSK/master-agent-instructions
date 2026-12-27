@@ -85,7 +85,7 @@
     {
       "id": "whats-next",
       "name": "whats-next",
-      "description": "Choose your next chat or action only during an active live Voice conversation.",
+      "description": "Choose your next chat or action only during an active live Voice conversation. Use before answering “what's next” or “what can we unpin”.",
       "repository": "https://github.com/EthanSK/whats-next",
       "branch": "main",
       "revision": "61225475634c6e4c1f9125eb6bf54dc55f2ed0f6",

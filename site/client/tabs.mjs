@@ -13,6 +13,7 @@ export function makeTabs({ list, stage, onPick }) {
   let landing = 0
 
   list.setAttribute('role', 'tablist')
+  list.setAttribute('aria-orientation', 'vertical')
   for (const tab of tabs) {
     tab.setAttribute('role', 'tab')
     tab.setAttribute('aria-controls', `skill-${tab.dataset.skill}`)
@@ -29,6 +30,8 @@ export function makeTabs({ list, stage, onPick }) {
   list.addEventListener('keydown', event => {
     if (event.metaKey || event.ctrlKey || event.altKey) return
     const next = {
+      ArrowDown: (at + 1) % tabs.length,
+      ArrowUp: (at - 1 + tabs.length) % tabs.length,
       ArrowRight: (at + 1) % tabs.length,
       ArrowLeft: (at - 1 + tabs.length) % tabs.length,
       Home: 0,
@@ -37,8 +40,9 @@ export function makeTabs({ list, stage, onPick }) {
     }[event.key]
     if (next === undefined || next < 0) return
     event.preventDefault()
-    onPick(tabs[next].dataset.skill)
-    tabs[next].focus({ preventScroll: true })
+    const preview = event.key === ' '
+    onPick(tabs[next].dataset.skill, preview)
+    if (!preview) tabs[next].focus()
   })
 
   return { show, focus: () => tabs[at]?.focus() }
@@ -68,9 +72,6 @@ export function makeTabs({ list, stage, onPick }) {
     stage.setAttribute('data-moving', '')
     clearTimeout(landing)
     landing = setTimeout(() => stage.removeAttribute('data-moving'), 1100)
-    // Only the row itself scrolls. scrollIntoView could move the whole page too.
-    const tab = tabs[at]
-    list.scrollTo?.({ left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2 })
     return travel
   }
 }

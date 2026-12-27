@@ -121,7 +121,7 @@ function writeHero() {
     ${words.map(writeHullWord)}
     ${lettering(KIND, { className: 'mark-kind', isSpoken: false })}
   </h1>
-  <p class="lead">${TAGLINE}. Choose a skill to see it in action.</p>
+  <p class="lead">${TAGLINE}.</p>
 </section>`
 }
 
@@ -154,25 +154,27 @@ function writeSkills(skills, examples) {
 <section class="fleet" id="skills" aria-label="Skills">
   <div class="command wrap">
     <form class="request" id="request" role="search">
-      <div class="label-row"><label for="ask">How should your agent reply?</label>${hint('matching')}<p class="status" id="status" role="status">${skills.length} skills</p></div>
+      <div class="label-row"><label for="ask">Find a skill</label>${hint('matching')}<p class="status" id="status" role="status">${skills.length} skills</p></div>
       <div class="ask-line">
-        <input type="search" id="ask" placeholder="${examples[0] ?? ''}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        <input type="search" id="ask" placeholder="Search by name or task" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
         <button type="button" class="ask-clear" id="clear" aria-label="Clear" hidden>${icon('close')}</button>
       </div>
-      <div class="examples"><span id="try">Try</span>
+      <details class="examples"><summary id="try">Example searches</summary>
         <ul aria-labelledby="try">
           ${examples.map(request => html`<li><button type="button" data-example="${request}">${request}</button></li>
           `)}
         </ul>
-      </div>
+      </details>
+      <p class="pin-note" id="pin-note" tabindex="-1" hidden>${HELP.find(entry => entry.id === 'pins').text[0]}</p>
       <p class="advice" id="advice" hidden>Try “chat titles” or “missed dictation”.</p>
     </form>
   </div>
   <div class="tabs-place"><nav class="tabs" id="tabs" aria-label="Skills">
-    ${skills.map((skill, index) => html`<a class="tab" id="tab-${skill.id}" href="#skill-${skill.id}" data-skill="${skill.id}" data-ship="${index % LIVERIES}"${isFirst(index)}><span class="tab-ship">${miniature(index)}</span><span class="tab-name">${displayName(skill.id)}</span></a>
+    ${skills.map((skill, index) => html`<a class="tab" id="tab-${skill.id}" aria-labelledby="label-${skill.id}" aria-describedby="summary-${skill.id}" href="#skill-${skill.id}" data-skill="${skill.id}" data-ship="${index % LIVERIES}"${isFirst(index)}><span class="tab-ship">${miniature(index)}</span><span class="tab-copy"><span class="tab-name" id="label-${skill.id}">${displayName(skill.id)}</span><span class="tab-description" id="summary-${skill.id}">${summary(skill)}</span></span></a>
     `)}
   </nav></div>
-  <div class="stage" id="stage">
+  <div class="stage" id="stage" tabindex="-1">
+    <a class="back-to-skills" href="#skills">↑ All skills</a>
     <div class="sky" aria-hidden="true">
       <svg class="escorts" viewBox="0 0 2400 420">${ESCORTS.map(([kind, x, y, width]) => raw(`<use href="#ship-${kind % Math.max(1, skills.length)}" x="${x}" y="${y}" width="${width}" height="${Math.round(width * 0.325)}"/>`))}</svg>
       <div class="formation" id="formation">
@@ -197,13 +199,18 @@ function displayName(id) {
 // Plain-language examples accompany the original search metadata in each panel.
 function benefit(skill) {
   switch(skill.id) {
-    case 'response-preferences': return 'See your question above the answer. Underlines pick out the important bits, and links take you straight to the files.'
-    case 'voice-mode-skill': return 'Get a short answer first. Interrupt, ask for a repeat or send a task to a pinned chat while you keep talking.'
-    case 'recover-missed-speech': return 'Missed the end of a sentence? Recover the missing words from a saved recording or an isolated microphone track.'
-    case 'whats-next': return 'Ask “What’s next?” during a Voice call. Your agent checks your pinned chats and suggests one thing to finish.'
-    case 'learned-user-preferences': return 'Keep feedback about how you like replies in a private folder, so your agent can use it next time.'
+    case 'response-preferences': return 'Formats replies and names your chats. See your question above the answer, with key points underlined and links to the files.'
+    case 'voice-mode-skill': return 'Gives short spoken answers you can interrupt. Ask for a repeat or send a task to another chat while you keep talking.'
+    case 'recover-missed-speech': return 'Finds missing words in recorded dictation. If a sentence gets cut off, your agent can check the original recording or a separate microphone track.'
+    case 'whats-next': return 'Suggests which pinned chat to finish or unpin. During a Voice call, ask “What’s next?” to hear one recommendation.'
+    case 'learned-user-preferences': return 'Remembers how you like your replies. Your agent keeps your feedback in a private folder and uses it next time.'
     default: return skill.description
   }
+}
+
+// The list and setup both use the opening sentence of the same example.
+function summary(skill) {
+  return benefit(skill).split(/(?<=[.?]) /)[0]
 }
 
 function writeSkill(skill, index) {
@@ -247,7 +254,7 @@ function writeSetup(skills) {
         <legend>Skills to Add</legend>${hint('already-installed')}
         <p class="note">Already have them? Leave them unchecked.</p>
         <ul class="choice-list">
-          ${skills.map((skill, index) => skill.mode === 'install' && html`<li data-ship="${index % LIVERIES}"><label class="choice"><input type="checkbox" name="skill" value="${skill.id}"><span class="choice-ship">${miniature(index)}</span><span class="choice-text"><span class="choice-name">${displayName(skill.id)}</span><span class="choice-about">${benefit(skill).split(/(?<=[.?]) /)[0]}</span><span class="choice-note" data-note="${skill.id}" hidden></span></span><span class="tick">${icon('check')}</span></label></li>
+          ${skills.map((skill, index) => skill.mode === 'install' && html`<li data-ship="${index % LIVERIES}"><label class="choice"><input type="checkbox" name="skill" value="${skill.id}"><span class="choice-ship">${miniature(index)}</span><span class="choice-text"><span class="choice-name">${displayName(skill.id)}</span><span class="choice-about">${summary(skill)}</span><span class="choice-note" data-note="${skill.id}" hidden></span></span><span class="tick">${icon('check')}</span></label></li>
           `)}
         </ul>
       </fieldset>
@@ -490,7 +497,7 @@ const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
 
 export const SITE_URL = 'https://ethansk.github.io/master-agent-instructions/'
 
-const TAGLINE = 'Set how your agent replies in writing and live Voice'
+const TAGLINE = 'Choose how your agent replies in text and Voice, remembers your preferences and helps you organise chats'
 const SUMMARY = `${TAGLINE}. One skill points to the instructions you choose. Each stays in its own folder.`
 
 // Links in the footer. Any number fits, and each one gets its own planet.

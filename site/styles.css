@@ -27,7 +27,7 @@
 
   --edge: clamp(1.25rem, 5vw, 5rem);
   --section: clamp(6rem, 13vw, 11rem);
-  /* As wide as the name gets. Limited by height too, so the tabs stay on the first screen. */
+  /* As wide as the name gets. Limited by height too, to leave room for the skill list. */
   --mark: min(62vw, 92vh, 86rem);
   --glide: cubic-bezier(.16, 1, .3, 1);
 }
@@ -49,6 +49,7 @@
 }
 
 html {
+  overflow-x: clip;
   background: var(--void);
   color-scheme: dark;
   scroll-padding-top: 1.5rem;
@@ -471,6 +472,26 @@ code {
   animation: rise .8s 1.4s var(--glide) both;
 }
 
+/* Keep the search and ship list aligned. Keep examples available on request. */
+.command, .tabs {
+  max-width: calc(54rem + 2 * var(--edge));
+}
+
+.pin-note {
+  border-left: 2px solid var(--ice);
+  padding-left: 1rem;
+  margin-top: .8rem;
+  color: var(--ice);
+}
+
+.back-to-skills {
+  display: inline-block;
+  margin: .5rem var(--edge) 0;
+  padding-block: .6rem;
+  color: var(--ice);
+  text-underline-offset: .3em;
+}
+
 /* The request */
 
 .fleet {
@@ -563,12 +584,12 @@ code {
 }
 
 .examples {
-  display: flex;
-  gap: .3rem 1rem;
   margin-top: .45rem;
 }
 
-.examples > span {
+.examples summary {
+  cursor: pointer;
+  width: fit-content;
   padding-block: .3rem;
   color: var(--quiet);
 }
@@ -600,7 +621,7 @@ code {
   color: #ffcaa6;
 }
 
-/* The tabs: the fleet in formation along one line of light */
+/* The tabs: the fleet listed one ship to a row, with a light under the chosen one */
 
 .tabs-place {
   position: relative;
@@ -610,23 +631,9 @@ code {
 .tabs {
   position: relative;
   display: grid;
-  grid-auto-columns: minmax(12.5rem, 1fr);
-  grid-auto-flow: column;
-  max-width: calc(86rem + 2 * var(--edge));
   margin-inline: auto;
   padding: .5rem var(--edge) 0;
-  overflow-x: auto;
   scroll-margin-top: 0;
-  scroll-padding-inline: var(--edge);
-  scrollbar-width: none;
-}
-
-.tabs::-webkit-scrollbar {
-  display: none;
-}
-
-[data-motion='on'] .tabs {
-  scroll-behavior: smooth;
 }
 
 .tabs-place::after {
@@ -641,24 +648,27 @@ code {
 .tab {
   position: relative;
   display: grid;
-  justify-items: center;
-  align-content: end;
-  gap: .45rem;
+  grid-template-columns: clamp(4rem, 14vw, 7rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2rem);
   min-width: 0;
-  padding: .6rem .75rem .95rem;
+  padding: .8rem clamp(.25rem, 1.5vw, 1rem) .9rem;
   color: #87a0c2;
-  text-align: center;
   text-decoration: none;
   transition: color .3s;
 }
 
+.tab + .tab {
+  border-top: 1px solid rgb(159 205 255 / .14);
+}
+
 .tab:focus-visible {
+  outline: 2px solid var(--livery);
   outline-offset: -4px;
 }
 
 .tab-ship {
   display: block;
-  width: min(8.5rem, 78%);
   transition: transform .7s var(--glide), filter .3s;
 }
 
@@ -669,11 +679,24 @@ code {
   overflow: visible;
 }
 
+.tab-copy {
+  display: grid;
+  gap: .2rem;
+  min-width: 0;
+}
+
 .tab-name {
   color: var(--ice);
-  font-size: 1rem;
+  font-size: clamp(1.05rem, .98rem + .35vw, 1.25rem);
   font-weight: 600;
   line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.tab-description {
+  color: var(--quiet);
+  font-size: clamp(.9rem, .87rem + .15vw, 1rem);
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
@@ -688,17 +711,19 @@ code {
 }
 
 .tab::before {
-  inset: 0 -12%;
+  inset: 0;
   z-index: -1;
-  background: radial-gradient(ellipse 50% 88% at 50% 100%, var(--livery), transparent);
+  background: radial-gradient(ellipse 58% 92% at 30% 100%, var(--livery), transparent);
   transform: scaleY(.4);
   transform-origin: bottom;
 }
 
 .tab::after {
-  inset: auto 6% 0;
+  inset: auto 0 0;
   height: 3px;
-  background: linear-gradient(90deg, transparent, var(--livery) 22%, #fff 50%, var(--livery) 78%, transparent);
+  background: linear-gradient(90deg, transparent, var(--livery) 8%, #fff 28%, var(--livery) 55%, transparent);
+  filter: drop-shadow(0 0 .4rem var(--livery));
+  transform-origin: left;
   transform: scaleX(.2);
 }
 
@@ -729,8 +754,12 @@ code {
   color: #fff;
 }
 
+.tab[data-current] .tab-description {
+  color: var(--ice);
+}
+
 .tab[data-current] .tab-ship {
-  transform: translateX(-.6rem) scale(1.12);
+  transform: translateX(-.35rem) scale(1.1);
 }
 
 .tab[data-current]::before {
@@ -1772,18 +1801,7 @@ input:disabled:not(:checked) ~ .tick {
     font-size: calc(var(--mark) * .062);
   }
 
-  .status {
-    flex-basis: 100%;
-    margin-left: 0;
-  }
-
-  .examples li:nth-child(n + 4) {
-    display: none;
-  }
-
-  .tabs {
-    grid-auto-columns: 43vw;
-  }
+  .status { max-width: 100%; }
 
   /* The camera travels along the hull, since only half of it fits. */
   .sky {
@@ -2093,6 +2111,10 @@ input:disabled:not(:checked) ~ .tick {
   .tab[data-current] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
+  }
+
+  .tab[data-current]:focus-visible {
+    outline-width: 4px;
   }
 
   .switch input:checked + span,

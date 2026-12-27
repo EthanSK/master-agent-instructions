@@ -21,6 +21,7 @@ for (const width of [375,768,1440]) {
     for (const tab of page.document.querySelectorAll('.tab')) {
       page.click(tab)
       assert.equal(tab.getAttribute('aria-selected'),'true')
+      assert.equal(page.document.lastScrollTarget, page.find('#stage'))
       assert.equal(page.find('.skill[data-current]').dataset.id,tab.dataset.skill)
       assert.equal(page.document.querySelectorAll('.berth[data-current]').length,1)
       assert.ok(page.location.hash.includes(tab.dataset.skill))
@@ -32,7 +33,8 @@ test('keyboard navigation cycles through ships and respects Home and End',async 
   const page=await openPage(t)
   const tabs=page.document.querySelectorAll('.tab')
   page.press(page.find('#ask'),'ArrowDown')
-  for(const [key,i] of [['ArrowRight',1],['Home',0],['ArrowLeft',-1],['ArrowRight',0],['End',-1]]) {
+  assert.equal(page.find('#tabs').getAttribute('aria-orientation'),'vertical')
+  for(const [key,i] of [['ArrowDown',1],['ArrowUp',0],['ArrowRight',1],['Home',0],['ArrowLeft',-1],['ArrowRight',0],['End',-1]]) {
     page.press(page.document.activeElement,key)
     assert.equal(page.document.activeElement.dataset.skill,tabs.at(i).dataset.skill)
     assert.equal(tabs.at(i).getAttribute('aria-selected'),'true')
@@ -213,4 +215,20 @@ test('the computer is guessed from what browsers say', () => {
   assert.equal(guessPlatform({ userAgentData: { platform: 'Windows' }, platform: 'Win32', userAgent: 'Mozilla/5.0 (Windows NT 10.0)' }), 'win32')
   assert.equal(guessPlatform({ platform: 'Linux x86_64', userAgent: 'Mozilla/5.0 (X11; Linux x86_64)' }), 'linux')
   assert.equal(guessPlatform({ userAgent: 'something new' }), 'darwin')
+})
+
+test('pinning help distinguishes personal placement from reviewing pinned chats', async t => {
+  const page = await openPage(t)
+  page.ask('pin a chat')
+  assert.equal(page.find('#pin-note').hidden, false)
+  assert.match(page.text('#pin-note'), /separate instructions/)
+  assert.equal(page.document.querySelectorAll('.tab[data-fit]').length, 0)
+  assert.equal(page.find('#advice').hidden, true)
+  page.find('#request').dispatch('submit')
+  assert.equal(page.document.activeElement, page.find('#pin-note'))
+  page.ask('what can we unpin')
+  assert.equal(page.find('.tab[aria-selected="true"]').dataset.skill, 'whats-next')
+  page.ask('chat titles')
+  assert.equal(page.find('#pin-note').hidden, true)
+  assert.equal(page.find('.tab[aria-selected="true"]').dataset.skill, 'response-preferences')
 })

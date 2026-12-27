@@ -56,8 +56,13 @@ export function describe(repo,file,ref,source,manifest) {
   if(!valid.test(name)) throw Error('Unexpected skill name')
   const description=(details.description||field(meta,'summary')||
     source.split(/\r?\n/).find(line=>/^[A-Za-z]/.test(line))||name)
-    // Include explicit secondary startup triggers without importing instruction bodies.
-    .split(/(?<=\.)\s+/).filter((sentence,i)=>i===0||sentence.startsWith('Also use at startup')).join(' ').replace(/\bEthan[’']s\b/gi,'your').replace(/\bEthan\b/g,'the user')
+    // Keep explicit startup triggers and example requests (including unpinning)
+    // from public descriptions. Detailed instructions stay in the owning skill.
+    .split(/(?<=\.)\s+/).flatMap((sentence,i)=>{
+      if (i===0 || sentence.startsWith('Also use at startup')) return [sentence]
+      const trigger = sentence.match(/^(Use before answering [^,]+), including /)
+      return trigger ? [trigger[1]+'.'] : []
+    }).join(' ').replace(/\bEthan[’']s\b/gi,'your').replace(/\bEthan\b/g,'the user')
   if(/https?:|\/Users\/|@|~\/|[<>]|\.\.\//i.test(description)) throw Error('Review display text for '+repo+'/'+file)
   const id=name.toLowerCase()
   return {id,name,description,repository,...ref,path,entry,...support(repo,path,manifest)}
