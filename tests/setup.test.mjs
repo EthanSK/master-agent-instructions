@@ -161,7 +161,7 @@ test('one failed download leaves nothing behind', t => {
 test('setup says so when Git is missing', t => {
   const box = makeSandbox(t)
   const { folder } = box.download()
-  const result = box.run(folder, ['setup', 'whats-next', '--yes'], { env: { PATH: box.temporary } })
+  const result = box.run(folder, ['setup', 'whats-next', '--yes'], { env: { PATH: box.temporary }, timeout: 10_000 })
   assert.equal(result.code, 1)
   assert.match(result.err, /Git is needed to download skills/)
   assert.deepEqual(box.snapshot(), {})

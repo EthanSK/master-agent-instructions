@@ -128,15 +128,22 @@ function runGit(args, { env, input } = {}) {
     const git = spawn('git', ['-c', 'gc.auto=0', '-c', 'maintenance.auto=false', '-c', 'core.hooksPath=/dev/null', ...args], {
       env: cleanEnv,
       stdio: ['pipe', 'pipe', 'pipe'],
-      timeout: TIMEOUT_MS,
       windowsHide: true
     })
+    // Node 22 can keep the built-in spawn timeout alive after a failed launch.
+    // Keep the download limit, but a missing Git must return immediately. — GPT-6.3 Astra
+    const deadline = setTimeout(() => git.kill(), TIMEOUT_MS)
+    deadline.unref()
     const output = []
     const errors = []
     git.stdout.on('data', chunk => output.push(chunk))
     git.stderr.on('data', chunk => errors.push(chunk))
-    git.on('error', error => reject(error.code === 'ENOENT' ? new GitMissingError() : error))
+    git.on('error', error => {
+      clearTimeout(deadline)
+      reject(error.code === 'ENOENT' ? new GitMissingError() : error)
+    })
     git.on('close', (code, signal) => {
+      clearTimeout(deadline)
       if (code === 0) resolve(Buffer.concat(output))
       else reject(new Error(signal ? 'Git took too long.' : Buffer.concat(errors).toString('utf8').trim() || `Git stopped with code ${code}.`))
     })

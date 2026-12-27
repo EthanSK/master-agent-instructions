@@ -93,8 +93,8 @@ export function makeSandbox(t) {
   }
 
   /** Runs the real command and waits for it. Nobody is there to answer questions, like when an agent runs it. — Claude Opus 5.6 */
-  function run(folder, args, { cwd = project, env: extra = {} } = {}) {
-    const { status, stdout, stderr } = spawnSync(process.execPath, [join(folder, 'scripts/master.mjs'), ...args], { cwd, env: { ...env, ...extra }, encoding: 'utf8', input: '' })
+  function run(folder, args, { cwd = project, env: extra = {}, timeout } = {}) {
+    const { status, stdout, stderr } = spawnSync(process.execPath, [join(folder, 'scripts/master.mjs'), ...args], { cwd, env: { ...env, ...extra }, timeout, encoding: 'utf8', input: '' })
     return { code: status, out: stdout, err: stderr }
   }
 
