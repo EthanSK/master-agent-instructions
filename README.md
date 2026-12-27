@@ -72,11 +72,7 @@ npm test
 
 [AGENTS.md](AGENTS.md) says where everything is and how to update the catalogue.
 
-## Licence
-
-Free to use and change, but not to sell. See [the licence](LICENSING.md). Linked projects have their own licences.
-
-Made by Ethan S-K
+Made by Ethan S-K · [Licence](LICENSING.md)
 
 ## Upgrading from version 1
 

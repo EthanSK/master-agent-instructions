@@ -372,7 +372,6 @@ function writeFooter() {
     <i class="daybreak" aria-hidden="true"></i>
     <div class="footer wrap">
       <p>Made by Ethan S-K</p>
-      <p>Free to use and change, but not to sell. Linked projects have their own licences.</p>
       <p class="footer-links"><a href="${REPOSITORY}/blob/main/LICENSING.md">Licence</a> <a href="${REPOSITORY}">Source</a></p>
     </div>
   </div>
