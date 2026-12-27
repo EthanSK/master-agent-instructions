@@ -10,6 +10,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, posix } from 'node:path'
 import { isSafeRelativePath } from './catalog.mjs'
+import { comparableName } from './skill-files.mjs'
 
 /**
  * Downloads several skills into memory. Nothing reaches the skills folder until
@@ -93,15 +94,13 @@ function checkListing(skill, entries) {
   if (!entries.some(entry => entry.path === skill.entry && entry.type === 'blob')) refuse(`It has no ${skill.entry}.`)
   if (entries.length > MAX_FILES) refuse(`It has more than ${MAX_FILES.toLocaleString('en')} files.`)
   if (entries.reduce((total, entry) => total + (entry.size || 0), 0) > MAX_BYTES) refuse(`It is larger than ${MAX_BYTES / 1024 / 1024} MB.`)
-  const lowercase = new Set()
+  const names = new Set()
   for (const { path, type, mode } of entries) {
     if (type !== 'blob') refuse(`${path} comes from another repository, so follow the project's own setup steps.`)
     if (![REGULAR, EXECUTABLE, LINK].includes(mode)) refuse(`${path} has an unknown file type.`)
     if (!isSafeRelativePath(path)) refuse(`${JSON.stringify(path)} isn't a safe file name.`)
-    // Macs and Windows usually treat README.md and readme.md as one file.
-    const comparable = path.normalize('NFC').toLowerCase()
-    if (lowercase.has(comparable)) refuse(`${path} would overwrite another file with the same name.`)
-    lowercase.add(comparable)
+    if (names.has(comparableName(path))) refuse(`${path} would overwrite another file with the same name.`)
+    names.add(comparableName(path))
   }
 }
 

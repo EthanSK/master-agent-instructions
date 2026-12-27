@@ -34,15 +34,27 @@ export function compareSkillFiles(folder, files, previous) {
     else changes.kept.push(path)
   }
   const goingAway = new Set(changes.remove)
+  const oldNames = new Map(removedPaths.map(path => [comparableName(path), path]))
 
   for (const [path, file] of files) {
     const next = fingerprint(file)
     const before = previous[path]
-    const now = readFingerprint(folder, path, goingAway)
+    // When skill.md becomes SKILL.md, a Mac or Windows finds the old file under the new
+    // name. It would look up to date, then disappear when the old name is removed.
+    const oldName = oldNames.get(comparableName(path))
+    let now = readFingerprint(folder, path, goingAway)
+    // Different spellings can also name separate files on a case-sensitive disk.
+    // Only disregard the entry we are actually removing. — GPT-6.3 Astra
+    if (goingAway.has(oldName) && now !== BLOCKED && now !== MISSING) {
+      const a = lstatSync(join(folder, oldName), { bigint: true })
+      const b = lstatSync(join(folder, path), { bigint: true })
+      if (a.dev === b.dev && a.ino === b.ino) now = MISSING
+    }
     if (isSameFile(now, next)) continue
     if (now === MISSING) {
       // A file the person deleted stays deleted. A file that is new here gets added.
-      if (before) changes.kept.push(path)
+      if (before || (oldName && !goingAway.has(oldName) && !changes.kept.includes(oldName))) changes.kept.push(path)
+      else if (changes.kept.includes(oldName)) changes.conflicts.push(path)
       else changes.write.push(path)
     } else if (before && isSameFile(now, before)) {
       changes.write.push(path)
@@ -73,12 +85,13 @@ export function createSkillFolder(folder, files, stateDir) {
     } catch (error) {
       if (error.code !== 'EXDEV') throw error
       // The skills folder is on another disk, where a rename can't reach. Copy beside it first.
-      const beside = `${folder}.incoming-${process.pid}`
+      const temporary = mkdtempSync(join(dirname(folder), '.incoming-'))
+      const beside = join(temporary, 'skill')
       try {
         cpSync(staged, beside, { recursive: true, verbatimSymlinks: true, errorOnExist: true, force: false })
         renameSync(beside, folder)
       } finally {
-        rmSync(beside, { recursive: true, force: true })
+        rmSync(temporary, { recursive: true, force: true })
       }
     }
   } finally {
@@ -139,6 +152,11 @@ export function readSkillFile(path) {
   return { data: readFileSync(path), executable: Boolean(details.mode & 0o100) }
 }
 
+/** Two paths that give the same result here are usually one file on a Mac or Windows, like README.md and readme.md. — Claude Opus 5.6 */
+export function comparableName(path) {
+  return path.normalize('NFC').toLowerCase()
+}
+
 export function existsOrIsLink(path) {
   return existsSync(path) || Boolean(lstatSync(path, { throwIfNoEntry: false }))
 }
@@ -188,7 +206,9 @@ function contentOf(value) {
 
 function writeSkillFile(target, file) {
   mkdirSync(dirname(target), { recursive: true })
-  const temporary = `${target}.incoming-${process.pid}`
+  // Allocate a fresh path so stale files and local notes are never used for staging.
+  const staging = mkdtempSync(join(dirname(target), '.incoming-'))
+  const temporary = join(staging, 'file')
   try {
     if (file.link !== undefined) symlinkSync(file.link, temporary)
     else {
@@ -196,9 +216,8 @@ function writeSkillFile(target, file) {
       chmodSync(temporary, file.executable ? 0o755 : 0o644)
     }
     renameSync(temporary, target)
-  } catch (error) {
-    rmSync(temporary, { force: true })
-    throw error
+  } finally {
+    rmSync(staging, { recursive: true, force: true })
   }
 }
 

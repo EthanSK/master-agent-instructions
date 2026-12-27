@@ -6,16 +6,17 @@
 // was shown, and stops if anything on disk changed in between. That order is why
 // a missing requirement or a bad download can never leave a half-finished setup.
 // — Claude Opus 5.6
-import { cpSync, readFileSync, statSync, lstatSync, mkdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, readFileSync, lstatSync, mkdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { readSkillDetails } from './frontmatter.mjs'
 import { downloadSkills } from './download.mjs'
-import { findLocalSkills } from './local-skills.mjs'
+import { findEntryFile, findLocalSkills } from './local-skills.mjs'
 import { matchSkills } from './match.mjs'
 import { MASTER_NAME, readMasterFiles } from './master-package.mjs'
-import { listCodexRoots } from './places.mjs'
+import { listCodexRoots, showPath } from './places.mjs'
 import { addToHistory, readRecord, saveRecord, withLock } from './record.mjs'
 import { describePlatforms, findCatalogSkill, linkToSkill, selectSkills, worksOn } from './selection.mjs'
+import { quoteForShell } from './setup-command.mjs'
 import { compareSkillFiles, createSkillFolder, existsOrIsLink, findEdits, fingerprintAll, updateSkillFolder } from './skill-files.mjs'
 import { applyStartup, planStartupOff, planStartupOn } from './startup.mjs'
 
@@ -42,26 +43,28 @@ export async function planSetup(request, downloads = null) {
   }
   if (problems.length) return plan
 
-  if (request.includeMaster) plan.items.push(checkMaster(places, record, request.packageFolder))
+  if (request.includeMaster) {
+    const other = findOtherMaster(places)
+    if (other) {
+      problems.push(`Master Agent Skill is already in ${other}. To use that copy, run setup again with --skills-dir ${quoteForShell(other)}`)
+      return plan
+    }
+    plan.items.push(checkMaster(places, record, request.packageFolder))
+  }
 
   const local = findLocalSkills(listCodexRoots(places)).skills
   const checked = added.map(skill => {
     // A reviewed commit belongs to the skill it was asked for, never to the skills that one needs.
-    const wantedRevision = revision && chosenIds.includes(skill.id) ? revision : skill.revision
-    return {
-      ...checkExisting({ ...skill, revision: wantedRevision }, { places, record, local }),
-      neededBy: neededBy.get(skill.id) ?? []
-    }
+    const reviewed = chosenIds.includes(skill.id) ? revision : undefined
+    return { ...checkExisting(skill, reviewed, { places, record, local }), neededBy: neededBy.get(skill.id) ?? [] }
   })
   // An occupied directory is not proof that a required skill is available.
   // Leave incomplete checkouts alone and stop before writing startup or fetching anything.
   for (const item of [...plan.items, ...checked]) {
     if (!['present', 'current', 'here'].includes(item.kind) && !(item.kind === 'download' && item.previous)) continue
     const folder = item.at ?? item.folder
-    const entry = join(folder, item.skill?.entry ?? 'SKILL.md')
     try {
-      if (!statSync(entry).isFile()) throw new Error('missing entry')
-      const text = readFileSync(entry, 'utf8')
+      const text = readFileSync(findEntryFile(folder), 'utf8')
       const { name } = readSkillDetails(text)
       if (!text.trim() || (name && name !== item.name)) throw new Error('different skill')
     } catch {
@@ -105,7 +108,8 @@ export async function applySetup(plan) {
     for (const item of latest.items) {
       if (item.kind === 'conflict') addToHistory(record, { action: 'left as is', skill: item.id, detail: item.changes.conflicts.join(', ') })
       if (!item.files) continue
-      const saved = { id: item.id, revision: item.revision, files: fingerprintAll(item.files), changedAt: new Date().toISOString() }
+      const { id, revision, listedRevision } = item
+      const saved = { id, revision, listedRevision, files: fingerprintAll(item.files), changedAt: new Date().toISOString() }
       const before = record.skills[item.folder]
       // Saved first, so a crash between the two steps can't turn a new skill into
       // one that looks like the person's own and never updates again.
@@ -203,7 +207,7 @@ export function listAdded({ places, catalog }) {
       revision: saved.revision,
       missing: !existsOrIsLink(folder),
       edits: existsOrIsLink(folder) ? findEdits(folder, saved.files) : [],
-      newer: Boolean(latest && saved.revision && latest.revision !== saved.revision)
+      newer: Boolean(latest && saved.revision && !hasNothingNew(saved, latest))
     }
   })
 }
@@ -236,24 +240,43 @@ function chooseSkills({ places, catalog, wanted, updateOnly }, record) {
   return { ...selectSkills(catalog.skills, ids), chosenIds: ids, problems }
 }
 
-/** Decides what to do about one skill before anything is downloaded. — Claude Opus 5.6 */
-function checkExisting(skill, { places, record, local }) {
+/**
+ * Decides what to do about one skill before anything is downloaded. `reviewed` is
+ * a commit the person approved in place of the one in the catalogue.
+ * — Claude Opus 5.6
+ */
+function checkExisting(listed, reviewed, { places, record, local }) {
+  const skill = { ...listed, revision: reviewed ?? listed.revision }
   const folder = join(places.skillsDir, skill.name)
-  const item = { id: skill.id, name: skill.name, folder, revision: skill.revision, skill }
+  const item = { id: skill.id, name: skill.name, folder, revision: skill.revision, listedRevision: listed.revision, skill }
   const saved = record.skills[folder]
   if (existsOrIsLink(folder)) {
     const isOurs = saved?.id === skill.id && lstatSync(folder).isDirectory()
     if (!isOurs) return { ...item, kind: 'present', at: folder }
-    if (saved.revision === skill.revision) return { ...item, kind: 'current', edits: findEdits(folder, saved.files) }
-    return { ...item, kind: 'download', previous: saved.files, previousRevision: saved.revision }
+    if (reviewed ? saved.revision === reviewed : hasNothingNew(saved, listed)) {
+      return { ...item, kind: 'current', edits: findEdits(folder, saved.files) }
+    }
+    return { ...item, kind: 'download', previous: saved.files }
   }
   const already = local.find(other => other.name === skill.name)
   if (already) return { ...item, kind: 'present', at: already.folder }
   return { ...item, kind: 'download', previous: null }
 }
 
+/**
+ * True until the catalogue names a commit it didn't name last time. Someone can
+ * approve a newer commit before the catalogue has it. The commit listed then is
+ * the older one, so updating to it would undo what they approved.
+ * — Claude Opus 5.6
+ */
+function hasNothingNew(saved, listed) {
+  return [saved.revision, saved.listedRevision].includes(listed.revision)
+}
+
 /** Compares a finished download with what's on disk. — Claude Opus 5.6 */
 function compareDownload(item, files) {
+  // Nothing was downloaded for this when the plan was made, so `applySetup` sees a different plan and stops.
+  if (!files) return item
   if (!item.previous) return { ...item, kind: 'add', files }
   const changes = compareSkillFiles(item.folder, files, item.previous)
   if (changes.conflicts.length) return { ...item, kind: 'conflict', changes }
@@ -275,6 +298,17 @@ function findPlanChanges({ items, startup }, record) {
     isNew(fingerprintAll(item.files), record.skills[item.folder].files) || isNew(item.revision, record.skills[item.folder].revision)
   ))
   return hasNewFacts || (startup && isNew(startup.saved, record.startup[startup.file] ?? null)) ? 'record' : 'nothing'
+}
+
+/**
+ * Finds this skill in another folder that Codex reads, such as ~/.agents/skills.
+ * Adding a second copy would list it twice, and only one of them would get updates.
+ * — Claude Opus 5.6
+ */
+function findOtherMaster(places) {
+  if (existsOrIsLink(join(places.skillsDir, MASTER_NAME))) return ''
+  const root = listCodexRoots(places).find(({ path }) => existsOrIsLink(join(path, MASTER_NAME)))
+  return root ? showPath(root.path, places.home) : ''
 }
 
 /** Handles this skill's own files, which come from the download that is running. — Claude Opus 5.6 */

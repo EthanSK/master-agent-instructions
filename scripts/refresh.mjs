@@ -83,9 +83,26 @@ export function describe(repo,file,ref,source,manifest) {
   if(repo==='agent-bridge' && path.endsWith('openclaw')) id+='-openclaw'
   return {id,name,description,repository,...ref,path,entry,...support(repo,path,manifest)}
 }
-async function refresh(replay) {
+// Refresh a reviewed repository without picking up unrelated branch changes.
+// Revalidate every existing source, including those that stay pinned. — GPT-6.3 Astra
+export function pinnedSources(previous, update) {
+  if (update !== undefined && (!valid.test(update) || !previous.some(s => s.repository === skillsURL(update))))
+    throw Error('Choose a repository already listed in the catalogue.')
+  return previous.map(s => {
+    const name = s.repository.split('/').at(-1)
+    if (s.repository !== skillsURL(name)) throw Error('Unexpected source repository')
+    const pin = name === update ? {} : {revision:s.revision, branch:s.branch}
+    return {repository:{name}, path:posix.join(s.path,s.entry), ...pin}
+  })
+}
+async function refresh(args) {
+  const replay = args[0] === '--replay'
+  const update = args[0] === '--update'
+  if (args.length && !(replay && args.length === 1) && !(update && args.length === 2))
+    throw Error('Use refresh.mjs, refresh.mjs --replay or refresh.mjs --update <repository>')
+
   const previous=readJSON(new URL('../catalog.json',import.meta.url)).skills
-  const hits=replay?previous.map(s=>({repository:{name:s.repository.split('/').at(-1)},path:posix.join(s.path,s.entry),revision:s.revision,branch:s.branch})):search()
+  const hits = replay || update ? pinnedSources(previous, args[1]) : search()
   const heads=new Map(), records=new Map()
   for(const hit of hits){
     const repo=hit.repository.name, file=hit.path
@@ -111,4 +128,4 @@ async function refresh(replay) {
   if(replay && output!==readFileSync(new URL('../catalog.json',import.meta.url),'utf8')) throw Error('Snapshot differs')
   process.stdout.write(output)
 }
-if (process.argv[1]===fileURLToPath(import.meta.url)) await refresh(process.argv.includes('--replay'))
+if (process.argv[1]===fileURLToPath(import.meta.url)) await refresh(process.argv.slice(2))

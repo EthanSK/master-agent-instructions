@@ -13,6 +13,13 @@ const SKILLS = 'home/.codex/skills'
 const STATE = 'home/.codex/master-agent-skill'
 const AGENTS = 'home/.codex/AGENTS.md'
 
+/** Runs the command written in the added lines, the way someone would paste it into a terminal. — Claude Opus 5.6 */
+function pasteCommandFrom(box, file) {
+  const command = box.read(file).match(/run: (.+) -->/)[1]
+  const pasted = spawnSync('/bin/sh', ['-c', `${command} --yes`], { cwd: box.project, env: { ...box.env, PATH: dirname(process.execPath) }, encoding: 'utf8' })
+  assert.equal(pasted.status, 0, pasted.stderr)
+}
+
 test('setup adds everything chosen, then works without the download', t => {
   const box = makeSandbox(t)
   const { folder, skill } = box.download()
@@ -234,11 +241,49 @@ test('another Codex folder keeps its own skills, lines and record', t => {
   assert.equal(status.codexHome, codexHome)
   assert.equal(status.startup.reason, 'already on')
 
-  // The command in AGENTS.md has to work when someone pastes it.
-  const command = box.read("home/Ethan's work/codex/AGENTS.md").match(/run: (.+) -->/)[1]
-  const pasted = spawnSync('/bin/sh', ['-c', `${command} --yes`], { cwd: box.project, env: { ...box.env, PATH: dirname(process.execPath) }, encoding: 'utf8' })
-  assert.equal(pasted.status, 0, pasted.stderr)
+  pasteCommandFrom(box, "home/Ethan's work/codex/AGENTS.md")
   assert.ok(!box.exists("home/Ethan's work/codex/AGENTS.md"))
+})
+
+test('a linked checkout can take out its own lines, wherever it was set up', t => {
+  const box = makeSandbox(t)
+  const { folder } = box.download('work')
+  box.write(AGENTS, 'For Codex.\n')
+  assert.equal(box.run(folder, ['startup', 'on', '--yes']).code, 0)
+  const usual = box.read(AGENTS)
+  const cases = [
+    ['home/work-codex', 'AGENTS.md', ['--codex-home', '~/work-codex']],
+    ['home/.claude', 'CLAUDE.md', ['--skills-dir', '~/.claude/skills', '--startup-file', '~/.claude/CLAUDE.md']]
+  ]
+  for (const [agent, name, options] of cases) {
+    const file = `${agent}/${name}`
+    box.link(`${agent}/skills/master-agent-skill`, 'work/master-agent-skill')
+    box.write(file, 'Mine.\n')
+    const setup = box.run(folder, ['setup', ...options, '--yes'])
+    assert.equal(setup.code, 0, setup.err)
+    assert.match(box.read(file), /master-agent-skill:start/)
+    assert.match(box.run(folder, ['setup', ...options]).out, /Nothing to change/)
+    pasteCommandFrom(box, file)
+    assert.equal(box.read(file), 'Mine.\n')
+    assert.equal(box.read(AGENTS), usual)
+  }
+})
+
+test('Master Agent Skill is not added beside a copy that Codex already has', t => {
+  const box = makeSandbox(t)
+  const { folder } = box.download()
+  box.writeSkill('home/.agents/skills/master-agent-skill', { description: 'Added by another installer.' })
+  const before = box.snapshot()
+  const stopped = box.run(folder, ['setup', '--yes'])
+  assert.equal(stopped.code, 1)
+  assert.match(stopped.err, /Master Agent Skill is already in ~\/\.agents\/skills\. .*--skills-dir ~\/\.agents\/skills/)
+  assert.deepEqual(box.snapshot(), before)
+
+  const setup = box.run(folder, ['setup', '--skills-dir', '~/.agents/skills', '--yes'])
+  assert.equal(setup.code, 0, setup.err)
+  assert.match(setup.out, /Left as is\n {2}master-agent-skill is already at ~\/\.agents\/skills\/master-agent-skill/)
+  assert.match(box.read(AGENTS), /read `~\/\.agents\/skills\/master-agent-skill\/SKILL\.md`/)
+  assert.ok(!box.exists(SKILLS))
 })
 
 test('CODEX_HOME chooses the folder too', t => {

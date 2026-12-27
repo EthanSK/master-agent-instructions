@@ -123,6 +123,13 @@ function markRepeatedNames(skills) {
   }
 }
 
+/** Finds a folder's own skill file by the same rule. Someone's copy can use a different letter case from the catalogue. — Claude Opus 5.6 */
+export function findEntryFile(folder) {
+  const entry = pickEntryFile(readdirSync(folder, { withFileTypes: true }))
+  if (!entry) throw new Error(`${folder} has no SKILL.md`)
+  return join(folder, entry)
+}
+
 /** Prefers SKILL.md and accepts skill.md, reporting the name actually on disk. — Claude Opus 5.6 */
 function pickEntryFile(entries) {
   const names = entries.filter(entry => !entry.isDirectory()).map(entry => entry.name)

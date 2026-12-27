@@ -109,8 +109,10 @@ export function writeStartupLines(places) {
   const show = path => showPath(path, places.home)
   const folder = show(join(places.skillsDir, SKILL_NAME))
   const command = ['node', quoteForShell(`${folder}/scripts/master.mjs`), 'startup off']
-  // An installed copy recognises its own Codex folder unless the skills folder was moved out of it.
-  if (places.skillsDir !== join(places.codexHome, 'skills')) command.push('--codex-home', quoteForShell(show(places.codexHome)))
+  // A linked checkout can't tell where it was set up, so the command names every place that isn't the usual one.
+  const usualHome = join(places.home, '.codex')
+  if (places.codexHome !== usualHome || places.skillsDir !== join(usualHome, 'skills')) command.push('--codex-home', quoteForShell(show(places.codexHome)))
+  if (places.startupFile !== join(places.codexHome, 'AGENTS.md')) command.push('--startup-file', quoteForShell(show(places.startupFile)))
   return [
     START,
     '## Master Agent Skill',

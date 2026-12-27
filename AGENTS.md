@@ -27,6 +27,8 @@ It needs Node 22 or later and has no dependencies. Keep it that way, because it 
 
 ## Update the Catalogue
 
+Use the GitHub CLI with a signed-in account. A full refresh discovers new skills. To refresh only an existing project's entries, use `node scripts/refresh.mjs --update <repository>` in place of the full refresh below. Use `node scripts/refresh.mjs --replay` to check the published versions without changing any pins.
+
 1. Run `node scripts/refresh.mjs` and save what it prints to a file in `.tmp`. Printing straight into `catalog.json` empties that file before it can be read.
 2. Compare the two. Read any new description, and check that a skill marked `install` really works on its own.
 3. Replace `catalog.json`, then run `npm run build` and `npm test`.

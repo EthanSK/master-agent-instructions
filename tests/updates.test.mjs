@@ -115,6 +115,33 @@ test('a reviewed commit applies only to the skill it was given for', t => {
   for (const id of needed) assert.match(box.read(`${SKILLS}/${id}/SKILL.md`), /First/)
 })
 
+test('a reviewed commit stays until the catalogue has something new', t => {
+  const { box, folder, newer } = setUpWithNewerVersion(t, { 'SKILL.md': writeSkillText('whats-next', 'First.') }, { 'SKILL.md': writeSkillText('whats-next', 'Second.') })
+  const catalog = JSON.parse(box.read('download/master-agent-skill/catalog.json'))
+  const listed = catalog.skills.find(skill => skill.id === 'whats-next')
+  const reviewed = 'c'.repeat(40)
+  box.publish(listed, { 'SKILL.md': writeSkillText('whats-next', 'Reviewed.') }, reviewed)
+  assert.equal(box.run(folder, ['update', 'whats-next', '--revision', reviewed, '--yes']).code, 0)
+
+  // This catalogue still names the older commit, so none of these may go back to it.
+  for (const args of [['update'], ['update', 'whats-next'], ['add', 'whats-next'], ['setup', 'whats-next']]) {
+    const result = box.run(folder, [...args, '--yes'])
+    assert.equal(result.code, 0, result.err)
+    assert.match(result.out, /Nothing to change/, args.join(' '))
+  }
+  assert.match(box.read(`${SKILLS}/whats-next/SKILL.md`), /Reviewed/)
+  assert.doesNotMatch(box.run(folder, ['status']).out, /newer version available/)
+
+  // Someone can still go back by naming the commit.
+  assert.equal(box.run(folder, ['update', 'whats-next', '--revision', listed.revision, '--yes']).code, 0)
+  assert.match(box.read(`${SKILLS}/whats-next/SKILL.md`), /First/)
+  assert.equal(box.run(folder, ['update', 'whats-next', '--revision', reviewed, '--yes']).code, 0)
+
+  assert.match(box.run(newer, ['status']).out, /whats-next, newer version available/)
+  assert.equal(box.run(newer, ['update', '--yes']).code, 0)
+  assert.match(box.read(`${SKILLS}/whats-next/SKILL.md`), /Second/)
+})
+
 test('setup from a newer download updates Master Agent Skill and keeps edits to it', t => {
   const { box, newer } = setUpWithNewerVersion(t, { 'SKILL.md': writeSkillText('whats-next') }, { 'SKILL.md': writeSkillText('whats-next') })
   const mine = `${box.read(`${SKILLS}/master-agent-skill/references/setup.md`)}\nMy note.\n`
@@ -241,6 +268,40 @@ test('a file can become a folder, and a folder a file', t => {
   // A file someone added keeps its folder, so the new file there is a conflict.
   box.write('skill/guide/mine.md', 'Mine.')
   assert.deepEqual(compareSkillFiles(folder, first, fingerprintAll(second)).conflicts, ['guide'])
+})
+
+test('a new name that only changes letter case replaces the old one', t => {
+  const box = makeSandbox(t)
+  const text = contents => ({ data: Buffer.from(contents), executable: false })
+  const first = new Map([['skill.md', text('First.')], ['Notes/one.md', text('First.')]])
+  const add = name => createSkillFolder(join(box.root, name), first, join(box.root, 'state'))
+  for (const words of ['First.', 'Second.']) {
+    add(words)
+    const folder = join(box.root, words)
+    const second = new Map([['SKILL.md', text(words)], ['notes/one.md', text(words)]])
+    const changes = compareSkillFiles(folder, second, fingerprintAll(first))
+    assert.deepEqual(changes, { write: ['SKILL.md', 'notes/one.md'], remove: ['Notes/one.md', 'skill.md'], kept: [], conflicts: [] })
+    updateSkillFolder(folder, second, changes)
+    assert.deepEqual(Object.keys(box.snapshot(words)).sort(), [`${words}/SKILL.md`, `${words}/notes`, `${words}/notes/one.md`])
+    assert.equal(box.read(`${words}/SKILL.md`), words)
+
+    // Someone's edits count as edits to the same file, even where both names could exist.
+    add(`edited ${words}`)
+    box.write(`edited ${words}/skill.md`, 'Mine.')
+    assert.deepEqual(compareSkillFiles(join(box.root, `edited ${words}`), second, fingerprintAll(first)).conflicts, ['SKILL.md'])
+  }
+})
+
+test('a skill still works after its skill.md becomes SKILL.md', t => {
+  const box = makeSandbox(t)
+  const withEntry = (entry, revision) => skills => skills.map(skill => (skill.id === 'whats-next' ? { ...skill, entry, revision } : skill))
+  const older = box.download('download', withEntry('skill.md', 'a'.repeat(40)))
+  const newer = box.download('newer', withEntry('SKILL.md', NEWER))
+  for (const { skill } of [older, newer]) box.publish(skill('whats-next'), { [skill('whats-next').entry]: writeSkillText('whats-next') })
+  assert.equal(box.run(older.folder, ['setup', 'whats-next', '--yes']).code, 0)
+  const update = box.run(newer.folder, ['update', '--yes'])
+  assert.equal(update.code, 0, update.err)
+  assert.deepEqual(readdirSync(join(box.root, SKILLS, 'whats-next')), ['SKILL.md'])
 })
 
 test('an update never writes through a link someone added', t => {

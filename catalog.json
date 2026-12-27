@@ -719,7 +719,7 @@
       "description": "Apply your response preferences, including section emojis, colours, underlined scanning cues, and clickable references, to assistant commentary and final replies. Also use at startup for new Codex chat titles, Voice families, child audience markers and requested renames.",
       "repository": "https://github.com/EthanSK/response-preferences",
       "branch": "main",
-      "revision": "3383c7e1936301fea638beb0a37021fe8e2a275a",
+      "revision": "e92c6430ef4b1b1f168810ef79bd26940ffd7412",
       "path": ".",
       "entry": "SKILL.md",
       "mode": "install",

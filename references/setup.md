@@ -60,7 +60,7 @@ Some catalogue skills belong to an app, a plugin or a project. The command print
 - Files the user changed or deleted stay that way.
 - If the user and the new version changed the same file, the whole skill is left as is and the files are listed. Tell the user what differs and let them choose. To take the new version, `remove` the skill and `add` it again. Their folder is kept, so their edits can be copied across.
 
-When the user has approved a newer commit than the one in the catalogue, use `update <skill> --revision <full-commit>`. Review the changes first. The commit must come from that skill's own repository.
+When the user has approved a newer commit than the one in the catalogue, use `update <skill> --revision <full-commit>`. Review the changes first. The commit must come from that skill's own repository. It stays until the catalogue lists a different one.
 
 ## Startup lines
 
