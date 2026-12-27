@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/EthanSK/master-agent-skill",
+  "branch": "main",
+  "path": ".",
+  "distribution": "git-or-copy"
+}

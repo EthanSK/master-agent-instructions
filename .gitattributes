@@ -1,0 +1,6 @@
+# The built site is compared byte for byte, so line endings have to be the same everywhere.
+* text=auto eol=lf
+*.png binary
+*.woff binary
+
+docs/** linguist-generated

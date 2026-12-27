@@ -1,0 +1,23 @@
+{
+  "name": "master-agent-skill",
+  "version": "1.0.0",
+  "private": true,
+  "description": "One skill that points to all my others",
+  "author": "Ethan S-K",
+  "license": "SEE LICENSE IN LICENSE",
+  "homepage": "https://ethansk.github.io/master-agent-skill/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EthanSK/master-agent-skill.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check",
+    "preview": "node --watch scripts/preview.mjs",
+    "test": "node --test \"tests/*.test.mjs\""
+  }
+}

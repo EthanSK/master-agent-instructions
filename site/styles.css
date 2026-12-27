@@ -1,0 +1,1606 @@
+/* The look of the website: one long green enamel panel, like an old switchboard.
+ *
+ * Names are engraved in the panel. Lamps and the coral cord show which skill fits.
+ * Anything to read closely or copy is on paper. The colours are the ones used in
+ * site/drawing/scenes.mjs, and tests/site.test.mjs checks that both files agree.
+ *
+ * Nothing moves unless <html> has data-motion="on". site/client/motion.mjs sets
+ * that from the visitor's own setting and the button at the top of the page.
+ * scripts/build.mjs copies this file into docs/ and adds a version to each file it
+ * loads. — Claude Opus 5.6 */
+
+@font-face {
+  font-family: 'Master Panel';
+  font-weight: 400;
+  font-display: swap;
+  src: url('art/headline.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Master Panel';
+  font-weight: 600;
+  font-display: swap;
+  src: url('art/label.woff') format('woff');
+}
+
+:root {
+  --steel: #284841;
+  --deep: #162a25;
+  --paint: #f4ecd8;
+  --dim: #b9c8bd;
+  --lamp: #ffc861;
+  --cord: #ee7656;
+  --ink: #1c2825;
+
+  --panel-type: 'Master Panel', 'DIN Alternate', Bahnschrift, 'Avenir Next', sans-serif;
+  --body-type: 'Avenir Next', Avenir, 'Segoe UI', 'Noto Sans', system-ui, sans-serif;
+  --code-type: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* The gap down both sides of the page. The cord runs through the left one. */
+  --duct: clamp(1.25rem, 4vw, 2.75rem);
+  --section: clamp(3.25rem, 7vw, 5.5rem);
+  --engraved: 0 -1px 0 rgb(0 0 0 / .5), 0 1px 0 rgb(158 196 181 / .22);
+
+  /* These change on paper, so one set of rules works on both surfaces. */
+  --text: var(--paint);
+  --quiet: var(--dim);
+  --focus: var(--lamp);
+  --track: rgb(8 20 17 / .45);
+}
+
+.paper,
+.tip {
+  --text: var(--ink);
+  --quiet: #4c5a54;
+  --focus: #1f5a4c;
+  --track: rgb(28 40 37 / .14);
+  --engraved: none;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  background: var(--steel);
+  color-scheme: dark;
+  scroll-padding-top: 1.5rem;
+  scrollbar-color: #5b7f74 #1a322c;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+html[data-motion='on'] {
+  scroll-behavior: smooth;
+}
+
+body {
+  position: relative;
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font: 1.0625rem/1.55 var(--body-type);
+}
+
+/* The dents scroll with the page. The light behind them stays with the room. */
+body::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('art/panel.png') 0 0 / 12rem 12rem;
+  pointer-events: none;
+}
+
+h1, h2, h3, p, ul, ol, dl, dd, pre, fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+/* An empty marker keeps lists announced as lists in Safari. `none` doesn't. */
+ul, ol {
+  list-style-type: '';
+}
+
+fieldset {
+  min-width: 0;
+  border: 0;
+}
+
+button, input {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--cord);
+  text-decoration-thickness: .1em;
+  text-underline-offset: .22em;
+}
+
+a:hover {
+  text-decoration-thickness: .18em;
+}
+
+code {
+  font-family: var(--code-type);
+  font-size: .92em;
+}
+
+::selection {
+  background: var(--cord);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: .3rem;
+}
+
+.wrap {
+  width: 100%;
+  max-width: calc(78rem + 2 * var(--duct));
+  margin-inline: auto;
+  padding-inline: var(--duct);
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: var(--duct);
+  top: .75rem;
+  z-index: 30;
+  padding: .7rem 1rem;
+  border-radius: .5rem;
+  background: var(--paint);
+  color: var(--ink);
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.icon {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The room: slow lamplight behind the whole page */
+
+.room {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  background: radial-gradient(120% 95% at 28% 10%, #2c5047, var(--steel) 36%, #203d36 72%, #1a322c);
+}
+
+/* These stay faint. At full strength, dimmed labels still have 4.5:1 contrast. */
+.light {
+  position: absolute;
+  width: 72vmax;
+  height: 72vmax;
+  border-radius: 50%;
+  opacity: .6;
+}
+
+.light-warm {
+  left: -16vmax;
+  top: -26vmax;
+  background: radial-gradient(closest-side, rgb(255 200 97 / .1), transparent);
+}
+
+.light-cool {
+  right: -24vmax;
+  top: 8vmax;
+  background: radial-gradient(closest-side, rgb(122 214 190 / .1), transparent);
+}
+
+.light-coral {
+  left: 14vmax;
+  bottom: -40vmax;
+  background: radial-gradient(closest-side, rgb(238 118 86 / .1), transparent);
+}
+
+/* Header */
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem 2rem;
+  padding-block: 1rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  min-height: 2.75rem;
+  margin-right: auto;
+  font: 600 1.25rem/1 var(--panel-type);
+  letter-spacing: .015em;
+  text-decoration: none;
+  text-shadow: var(--engraved);
+}
+
+.nav {
+  display: flex;
+  gap: 2rem;
+  font: 600 1.15rem/1 var(--panel-type);
+  letter-spacing: .015em;
+  text-shadow: var(--engraved);
+}
+
+.nav a {
+  padding-block: .85rem;
+  text-decoration: none;
+}
+
+.nav a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--cord);
+}
+
+.motion {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding: 0 .25rem;
+  border: 0;
+  background: none;
+  color: var(--quiet);
+  font: 600 1.05rem/1 var(--panel-type);
+  letter-spacing: .015em;
+  text-shadow: var(--engraved);
+}
+
+.motion:hover {
+  color: var(--text);
+}
+
+[data-motion='on'] .motion .icon-play,
+[data-motion='off'] .motion .icon-pause {
+  display: none;
+}
+
+/* The first screen */
+
+.switchboard {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template: 'title' 'request' 'ticket' 'board' / minmax(0, 1fr);
+  row-gap: clamp(1.75rem, 4vw, 2.5rem);
+  padding-top: clamp(1rem, 3.5vw, 2.5rem);
+}
+
+.title {
+  grid-area: title;
+}
+
+h1 {
+  font: 400 clamp(2.35rem, 5.6vw, 5rem)/1.06 var(--panel-type);
+  text-shadow: 0 -.022em 0 rgb(0 0 0 / .5), 0 .018em 0 rgb(158 196 181 / .3), 0 .06em .12em rgb(0 0 0 / .28);
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 46rem;
+  margin-top: .9rem;
+  font-size: clamp(1.1rem, 1.6vw, 1.25rem);
+  text-wrap: pretty;
+}
+
+.request {
+  grid-area: request;
+  min-width: 0;
+}
+
+.label-row {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  margin-bottom: .6rem;
+  font: 600 1.3rem/1.2 var(--panel-type);
+  letter-spacing: .015em;
+  text-shadow: var(--engraved);
+}
+
+/* A paper strip in a nickel holder. The cord comes out from under its left end. */
+.strip {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  margin-inline: 4px;
+  border-radius: .5rem;
+  background: linear-gradient(#e6dbc1, #fbf5e6 22%, var(--paint) 75%, #eae0c8);
+  box-shadow:
+    0 0 0 2px #6d736b,
+    0 0 0 4px #c9c9bb,
+    0 0 0 5px rgb(0 0 0 / .4),
+    0 .8rem 1.6rem rgb(0 0 0 / .32);
+  color: var(--ink);
+}
+
+.strip:focus-within {
+  box-shadow:
+    0 0 0 2px #6d736b,
+    0 0 0 5px var(--lamp),
+    0 .8rem 1.6rem rgb(0 0 0 / .32),
+    0 0 2.2rem rgb(255 200 97 / .28);
+}
+
+.strip::before {
+  content: '';
+  position: absolute;
+  left: -.8rem;
+  top: 50%;
+  width: 1rem;
+  height: 1.35rem;
+  border-radius: .35rem 0 0 .35rem;
+  background: linear-gradient(#f79a80, var(--cord) 40%, #b04c33);
+  box-shadow: 0 .2rem .35rem rgb(0 0 0 / .4);
+  transform: translateY(-50%);
+}
+
+.strip input {
+  flex: 1;
+  min-width: 0;
+  height: 3.6rem;
+  padding: 0 .5rem 0 1.15rem;
+  border: 0;
+  background: none;
+  font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+  font-weight: 500;
+  appearance: none;
+  outline: none;
+}
+
+.strip input::placeholder {
+  color: #5d6a63;
+  opacity: 1;
+}
+
+.strip input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.strip-clear {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-right: .4rem;
+  border: 0;
+  background: none;
+  --focus: #1f5a4c;
+}
+
+.examples {
+  display: flex;
+  gap: .3rem 1rem;
+  margin-top: .7rem;
+  color: var(--quiet);
+}
+
+.examples > span {
+  padding-block: .35rem;
+}
+
+.examples ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .1rem 1.25rem;
+}
+
+.examples button {
+  min-height: 2.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: rgb(238 118 86 / .7);
+  text-decoration-thickness: .1em;
+  text-underline-offset: .25em;
+}
+
+.examples button:hover {
+  text-decoration-color: var(--cord);
+  text-decoration-thickness: .18em;
+}
+
+/* The ticket: a paper note about one skill */
+
+.paper {
+  color: var(--text);
+  background: linear-gradient(174deg, #fbf5e6, var(--paint) 45%, #e9dec5);
+}
+
+.ticket-place {
+  grid-area: ticket;
+  min-width: 0;
+}
+
+.ticket-holder {
+  filter: drop-shadow(0 .6rem .9rem rgb(0 0 0 / .4));
+}
+
+.ticket {
+  position: relative;
+  padding: 1.7rem 1.35rem 1.35rem;
+  border-radius: 0 0 .5rem .5rem;
+  /* Half circles along the top, where it was torn off the pad. */
+  mask: radial-gradient(circle at 50% 0, transparent 3.6px, #000 4.2px) 50% 0 / 15px 100% repeat-x;
+}
+
+.ticket-from {
+  color: var(--quiet);
+}
+
+.ticket .skill-name {
+  margin-top: .2rem;
+  font-size: 1.75rem;
+}
+
+.ticket-close {
+  display: none;
+}
+
+.skill-name {
+  font: 600 1.4rem/1.15 var(--panel-type);
+  letter-spacing: .01em;
+  overflow-wrap: anywhere;
+  text-shadow: var(--engraved);
+}
+
+.skill-about {
+  margin-top: .6rem;
+  overflow-wrap: break-word;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .5rem 1rem;
+  margin-top: 1rem;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.facts:empty {
+  display: none;
+}
+
+.facts div {
+  display: contents;
+}
+
+.facts dt {
+  color: var(--quiet);
+}
+
+.facts dd {
+  overflow-wrap: break-word;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.with-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+}
+
+/* Buttons */
+
+.push,
+.key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding: .45rem 1.1rem;
+  border: 0;
+  border-radius: .55rem;
+  font: 600 1.1rem/1.1 var(--panel-type);
+  letter-spacing: .015em;
+  text-decoration: none;
+  text-shadow: none;
+  transition: transform .12s, box-shadow .12s;
+}
+
+.push {
+  background: linear-gradient(#f79a80, var(--cord) 48%, #e26a4a);
+  box-shadow: 0 .2rem 0 #9c3f2a, 0 .45rem .8rem rgb(0 0 0 / .28), inset 0 1px 0 rgb(255 255 255 / .5);
+  color: var(--ink);
+}
+
+.push:hover {
+  background: linear-gradient(#ffab93, #f58464 48%, #ea7252);
+}
+
+.key {
+  min-height: 2.5rem;
+  padding-inline: .9rem;
+  background: linear-gradient(#fffbf1, #e8dec7);
+  box-shadow: 0 .15rem 0 #a49b84, 0 .3rem .55rem rgb(0 0 0 / .2), inset 0 1px 0 #fff;
+  color: var(--ink);
+}
+
+.key:hover {
+  background: linear-gradient(#fff, #f3ead5);
+}
+
+.push:active,
+.key:active {
+  box-shadow: 0 .03rem 0 #9c3f2a, 0 .1rem .3rem rgb(0 0 0 / .3), inset 0 1px 0 rgb(255 255 255 / .4);
+  transform: translateY(.15rem);
+}
+
+.push[aria-pressed='true'] {
+  background: #d9e2d3;
+  box-shadow: inset 0 0 0 2px #1f5a4c;
+  color: var(--ink);
+}
+
+.push:disabled {
+  cursor: default;
+}
+
+.push[aria-pressed='true'] .icon-plus,
+.push[aria-pressed='false'] .icon-check,
+.key[data-copied] .icon-copy,
+.key:not([data-copied]) .icon-check {
+  display: none;
+}
+
+.hint {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--quiet);
+  font: 600 1rem/1 var(--panel-type);
+  letter-spacing: 0;
+  text-decoration: none;
+  text-shadow: none;
+}
+
+/* The ring is smaller than the area that can be pressed. */
+.hint::before {
+  content: '';
+  position: absolute;
+  inset: .4rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  opacity: .75;
+}
+
+.hint:hover,
+.hint[aria-expanded='true'] {
+  color: var(--text);
+}
+
+.hint:hover::before,
+.hint[aria-expanded='true']::before {
+  opacity: 1;
+}
+
+.switch {
+  display: inline-flex;
+  gap: .15rem;
+  padding: .2rem;
+  border-radius: .7rem;
+  background: var(--track);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / .4);
+}
+
+.switch button,
+.switch label > span {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 2.5rem;
+  padding: 0 .9rem;
+  border: 0;
+  border-radius: .5rem;
+  background: none;
+  font: 600 1.05rem/1 var(--panel-type);
+  letter-spacing: .015em;
+  cursor: pointer;
+}
+
+.switch label {
+  position: relative;
+}
+
+.switch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+}
+
+.switch [aria-pressed='true'],
+.switch input:checked + span {
+  background: linear-gradient(#fffbf1, #e8dec7);
+  box-shadow: 0 .1rem .3rem rgb(0 0 0 / .35);
+  color: var(--ink);
+}
+
+.switch input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* The board */
+
+.board-place {
+  grid-area: board;
+  min-width: 0;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.status {
+  flex: 1 1 14rem;
+  overflow-wrap: anywhere;
+}
+
+.board {
+  --columns: 2;
+  display: grid;
+  row-gap: 1.75rem;
+}
+
+.group-name {
+  display: block;
+  margin-bottom: .7rem;
+  color: var(--quiet);
+  font: 600 1.15rem/1.2 var(--panel-type);
+  letter-spacing: .015em;
+  overflow-wrap: anywhere;
+  text-shadow: var(--engraved);
+}
+
+/* The cord needs these gaps. It runs under each row and beside each group. */
+.jacks,
+.small-groups {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: .7rem 1.25rem;
+}
+
+.small-groups {
+  row-gap: 1.75rem;
+}
+
+.small-groups .jacks {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.board-group {
+  min-width: 0;
+}
+
+.jack {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 .25rem 0 0;
+  border: 0;
+  border-radius: 1.4rem .5rem .5rem 1.4rem;
+  background: none;
+  font: 600 1.05rem/1.12 var(--panel-type);
+  letter-spacing: .015em;
+  text-align: left;
+  text-shadow: var(--engraved);
+}
+
+.jack-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: .12em;
+  text-underline-offset: .22em;
+}
+
+.jack:hover .jack-label {
+  text-decoration-color: rgb(238 118 86 / .75);
+}
+
+.jack[aria-selected='true'] .jack-label {
+  text-decoration-color: var(--cord);
+}
+
+.board[data-asked] .jack:not([data-fit], [aria-selected='true']) {
+  color: var(--quiet);
+}
+
+.board[data-asked] .jack:not([data-fit], [aria-selected='true']) .socket {
+  opacity: .72;
+}
+
+/* Turned metal: a bright ring, a darker inner ring, then the hole. */
+.socket {
+  --bright: #f3f2e6;
+  --metal: #b9baae;
+  --shade: #6d736b;
+  position: relative;
+  display: block;
+  flex: none;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #060b0a 0 35%, #2c322d 37% 39%, #6b716a 46%, #454a45 54%, transparent 56%),
+    conic-gradient(from 20deg, var(--metal), var(--shade) 18%, var(--metal) 34%, var(--bright) 46%, var(--metal) 58%, var(--shade) 74%, var(--bright) 94%, var(--metal));
+  box-shadow: 0 .2rem .4rem rgb(0 0 0 / .5), 0 0 0 1px rgb(0 0 0 / .35);
+}
+
+/* Brass marks the skills that one command can add. */
+.jack[data-mode='install'] .socket {
+  --bright: #ffe7ac;
+  --metal: #cfa450;
+  --shade: #7c5a22;
+}
+
+.lamp {
+  position: absolute;
+  inset: -1.2rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 232 176 / .96) 0 13%, rgb(255 205 110 / .66) 23%, rgb(255 188 84 / .24) 46%, transparent 80%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .35s;
+}
+
+/* A few lamps burn warmer or cooler, the way old bulbs do. */
+.jack:nth-child(5n + 2) .lamp {
+  background: radial-gradient(closest-side, rgb(255 214 178 / .96) 0 13%, rgb(250 160 104 / .62) 23%, rgb(238 118 86 / .24) 46%, transparent 80%);
+}
+
+.jack:nth-child(7n + 4) .lamp {
+  background: radial-gradient(closest-side, rgb(240 255 226 / .92) 0 13%, rgb(188 232 170 / .5) 23%, rgb(142 214 180 / .2) 46%, transparent 80%);
+}
+
+.jack[data-fit='1'] .lamp { opacity: .36; }
+.jack[data-fit='2'] .lamp { opacity: .66; }
+.jack[data-fit='3'] .lamp { opacity: 1; }
+
+/* The cord */
+
+.cord {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.switchboard > .cord {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+}
+
+.cord-shadow {
+  stroke: rgb(0 0 0 / .34);
+  stroke-width: 8;
+  transform: translate(2px, 5px);
+}
+
+.cord-edge {
+  stroke: #9c3f2a;
+  stroke-width: 7.6;
+}
+
+.cord-body {
+  stroke: var(--cord);
+  stroke-width: 5.8;
+}
+
+.cord-weave {
+  stroke: #c9563a;
+  stroke-width: 5.4;
+  stroke-dasharray: 1.2 2.8;
+  stroke-linecap: butt;
+  opacity: .55;
+}
+
+.cord-light {
+  stroke: rgb(255 236 222 / .6);
+  stroke-width: 1.3;
+  transform: translate(-1.1px, -1.3px);
+}
+
+.plug-shadow { fill: rgb(0 0 0 / .4); }
+.plug-body { fill: #b04c33; }
+.plug-top { fill: var(--cord); }
+.plug-light { fill: #ffe0d3; }
+
+/* Light that travels along the cord while it's plugged in. */
+.spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: .95rem;
+  height: .95rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fffaf0 0 22%, rgb(255 212 122 / .85) 40%, transparent);
+  offset-rotate: 0deg;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The list */
+
+.switchboard[data-view='list'] {
+  grid-template-areas: 'title' 'request' 'board';
+}
+
+.switchboard[data-view='list'] .ticket-place {
+  display: none;
+}
+
+.list-group + .list-group {
+  margin-top: 2.5rem;
+}
+
+.list .group-name {
+  margin-bottom: 1.5rem;
+  font-size: 1.35rem;
+}
+
+.skill-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 27rem), 1fr));
+  gap: 1.5rem 3rem;
+}
+
+.skill {
+  min-width: 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgb(158 196 181 / .22);
+  scroll-margin-top: 1rem;
+}
+
+.list .hint {
+  display: none;
+}
+
+/* Sections */
+
+.seam {
+  width: calc(100% - 2 * var(--duct));
+  max-width: 78rem;
+  height: 3px;
+  margin: var(--section) auto;
+  border: 0;
+  background: linear-gradient(rgb(0 0 0 / .55) 0 2px, rgb(158 196 181 / .3) 2px);
+}
+
+.section-top {
+  margin-bottom: 1.75rem;
+}
+
+.section-top p {
+  max-width: 42rem;
+  margin-top: .6rem;
+}
+
+h2 {
+  font: 400 clamp(2rem, 4vw, 2.75rem)/1.1 var(--panel-type);
+  text-shadow: 0 -.022em 0 rgb(0 0 0 / .5), 0 .018em 0 rgb(158 196 181 / .3);
+}
+
+h3 {
+  font: 600 1.35rem/1.2 var(--panel-type);
+  letter-spacing: .01em;
+  text-shadow: var(--engraved);
+}
+
+.terminal {
+  padding: 1rem 1.1rem;
+  border-radius: .5rem;
+  background: #12221e;
+  box-shadow: inset 0 2px 8px rgb(0 0 0 / .55), 0 1px 0 rgb(158 196 181 / .2);
+  color: var(--paint);
+  font: 1rem/1.6 var(--code-type);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.terminal code {
+  font-size: .94em;
+}
+
+/* Set Up */
+
+.sheet {
+  display: grid;
+  gap: 2rem;
+  padding: clamp(1.35rem, 3.2vw, 2.5rem);
+  border-radius: .6rem;
+  box-shadow: 0 1rem 2.4rem rgb(0 0 0 / .38), 0 0 0 1px rgb(0 0 0 / .2);
+}
+
+/* The line where the ticket tears. The grid gap is the same on both sides of it. */
+.tear {
+  height: 0;
+  border-top: 3px dotted rgb(28 40 37 / .32);
+}
+
+.choices,
+.results {
+  display: grid;
+  align-content: start;
+  gap: 1.75rem;
+  min-width: 0;
+}
+
+.choices legend,
+.field > label:not(.choice) {
+  float: left;
+  padding: 0;
+  font: 600 1.35rem/2.25rem var(--panel-type);
+  letter-spacing: .01em;
+}
+
+/* A floated legend sits on the same line as the ? beside it. */
+.choices .note,
+.choices .switch {
+  clear: left;
+}
+
+.choices .switch {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 2.75rem;
+}
+
+.choices .hint {
+  margin-left: .15rem;
+}
+
+.note {
+  color: var(--quiet);
+}
+
+.choice-list {
+  display: grid;
+  gap: .9rem;
+  margin-top: .9rem;
+}
+
+.choice {
+  position: relative;
+  display: flex;
+  gap: .8rem;
+  cursor: pointer;
+}
+
+.choice input {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.tick {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 2px solid #4c5a54;
+  border-radius: .4rem;
+  background: rgb(255 255 255 / .55);
+  color: transparent;
+}
+
+.choice input:checked + .tick {
+  border-color: #9c3f2a;
+  background: var(--cord);
+  color: var(--ink);
+}
+
+.choice input:focus-visible + .tick {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Checked because another skill needs it, or not available on the chosen computer. */
+.choice input:checked:disabled + .tick {
+  border-color: #4c5a54;
+  background: #cdd3c4;
+}
+
+.choice input:disabled:not(:checked) + .tick {
+  border-style: dashed;
+}
+
+.choice:has(input:disabled) {
+  cursor: default;
+}
+
+.choice-text {
+  display: grid;
+  gap: .1rem;
+  min-width: 0;
+}
+
+.choice-name {
+  font: 600 1.2rem/1.6rem var(--panel-type);
+  letter-spacing: .01em;
+  overflow-wrap: anywhere;
+}
+
+.choice-about {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--quiet);
+  font-size: 1rem;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.choice-note {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.field > .choice {
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.field .choice input {
+  top: .57rem;
+}
+
+.line {
+  flex: 1 0 100%;
+  min-width: 0;
+  height: 2.75rem;
+  margin-top: .4rem;
+  padding: 0 .8rem;
+  border: 2px solid #4c5a54;
+  border-radius: .45rem;
+  background: rgb(255 255 255 / .55);
+  color: var(--ink);
+  font: 1rem/1 var(--code-type);
+}
+
+.line::placeholder {
+  color: #5d6a63;
+  opacity: 1;
+}
+
+.copyable-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: .75rem;
+}
+
+.prompt {
+  padding: 1rem 1.1rem;
+  border: 2px solid rgb(28 40 37 / .22);
+  border-radius: .5rem;
+  background: rgb(255 255 255 / .42);
+  overflow-wrap: anywhere;
+}
+
+.changes {
+  display: grid;
+  gap: 2rem 3rem;
+  margin-top: 2.25rem;
+}
+
+.changes ul {
+  display: grid;
+  gap: .45rem;
+  margin-top: .75rem;
+}
+
+.changes li {
+  position: relative;
+  padding-left: 1.5rem;
+}
+
+.changes li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: .5em;
+  width: .6rem;
+  height: .6rem;
+  border-radius: 50%;
+  background: var(--cord);
+}
+
+.changes div + div li::before {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--dim);
+}
+
+/* How It Works */
+
+.steps {
+  display: grid;
+  gap: 2rem;
+  margin-bottom: 2.75rem;
+}
+
+.steps li {
+  position: relative;
+  padding-left: 3.25rem;
+}
+
+.steps .socket {
+  position: absolute;
+  left: 0;
+  top: -.1rem;
+  width: 2.1rem;
+  height: 2.1rem;
+}
+
+.steps h3 {
+  line-height: 2rem;
+}
+
+.steps p {
+  margin-top: .25rem;
+}
+
+/* A short cord from each step to the next one. */
+.steps li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: calc(1.05rem - 3px);
+  top: 2.5rem;
+  bottom: -1.5rem;
+  width: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #b04c33, var(--cord) 35%, #f79a80 50%, var(--cord) 65%, #b04c33);
+  box-shadow: 1px 4px 6px rgb(0 0 0 / .35);
+}
+
+.section > h3 {
+  margin-bottom: 1rem;
+}
+
+.sample {
+  margin-bottom: 2.75rem;
+  overflow-x: auto;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+.slips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 1.25rem;
+}
+
+.slip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 1.2rem 1.25rem;
+  border-radius: .45rem;
+  box-shadow: 0 .5rem 1.1rem rgb(0 0 0 / .32);
+}
+
+/* Help */
+
+.help {
+  columns: 25rem 2;
+  column-gap: 3.5rem;
+}
+
+.help-entry {
+  break-inside: avoid;
+  padding-bottom: 2rem;
+  scroll-margin-top: 1rem;
+}
+
+.help-text {
+  margin-top: .45rem;
+}
+
+.help-text p + p,
+.tip p + p {
+  margin-top: .6rem;
+}
+
+.help-command {
+  display: grid;
+  justify-items: start;
+  gap: .75rem;
+  margin-top: .85rem;
+}
+
+.help-command .terminal {
+  width: 100%;
+}
+
+.tip {
+  position: absolute;
+  inset: auto;
+  z-index: 40;
+  width: min(23rem, calc(100vw - 1.5rem));
+  height: auto;
+  margin: 0;
+  padding: 1rem 1.15rem 1.1rem;
+  border: 0;
+  border-radius: .55rem;
+  background: #fffaf0;
+  box-shadow: 0 1rem 2.6rem rgb(0 0 0 / .45), 0 0 0 1px rgb(0 0 0 / .25);
+  color: var(--ink);
+  overflow: visible;
+  user-select: text;
+  /* The tip sits right after its button, so it would take on the text style around it. */
+  font: 1rem/1.5 var(--body-type);
+  letter-spacing: normal;
+  text-align: left;
+  text-shadow: none;
+}
+
+.tip-title {
+  margin-bottom: .35rem;
+  font: 600 1.2rem/1.25 var(--panel-type);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .5rem 2.5rem;
+  padding-bottom: 2.5rem;
+}
+
+.footer-links {
+  display: flex;
+  gap: 1.5rem;
+}
+
+/* The page for a wrong link */
+
+.lost {
+  padding-block: clamp(2rem, 9vw, 6rem) 4rem;
+}
+
+.lost .push {
+  margin-top: 1.5rem;
+}
+
+.cord-lost {
+  display: block;
+  width: min(40rem, 100%);
+  margin-top: 2rem;
+}
+
+.loose {
+  transform-box: view-box;
+  transform-origin: 0 15%;
+}
+
+/* Room for more */
+
+@media (width >= 40rem) {
+  .board {
+    --columns: 3;
+  }
+
+  .changes {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (width < 40rem) {
+  .nav {
+    order: 1;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  /* The icon is enough beside the name on a small screen. Screen readers still get the words. */
+  .motion span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .motion {
+    justify-content: center;
+    min-width: 2.75rem;
+    font-size: 1.35rem;
+  }
+
+  .examples li:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+/* The ticket covers the bottom of a small screen when its own place is out of view. */
+@media (width < 62rem) {
+  .ticket-holder[data-sheet] {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 10;
+    padding-inline: .5rem;
+  }
+
+  .ticket-holder[data-sheet] .ticket {
+    max-height: 72vh;
+    overflow-y: auto;
+    border-radius: 0;
+    padding-bottom: calc(1.35rem + env(safe-area-inset-bottom));
+  }
+
+  .ticket-holder[data-sheet] .ticket-close {
+    position: absolute;
+    right: .6rem;
+    top: .8rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    background: none;
+    font-size: 1.25rem;
+  }
+
+  .ticket-holder[data-sheet] .ticket-from,
+  .ticket-holder[data-sheet] .ticket .skill-name {
+    padding-right: 2.75rem;
+  }
+}
+
+@media (width >= 62rem) {
+  .switchboard {
+    grid-template: 'title title' auto 'request ticket' auto 'board ticket' 1fr / minmax(0, 1fr) 22.5rem;
+    column-gap: clamp(1.75rem, 3vw, 3rem);
+  }
+
+  .switchboard[data-view='list'] {
+    grid-template-areas: 'title title' 'request request' 'board board';
+  }
+
+  .ticket-holder {
+    position: sticky;
+    top: 1.25rem;
+  }
+
+  .sheet {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.08fr);
+    gap: clamp(2rem, 3.5vw, 3.25rem);
+  }
+
+  .tear {
+    width: 0;
+    height: auto;
+    border-top: 0;
+    border-left: 3px dotted rgb(28 40 37 / .32);
+  }
+
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3rem;
+  }
+
+  .steps li {
+    padding: 3rem 0 0;
+  }
+
+  .steps .socket {
+    top: 0;
+  }
+
+  .steps li:not(:last-child)::after {
+    left: 2.8rem;
+    right: -2.3rem;
+    top: calc(1.05rem - 3px);
+    bottom: auto;
+    width: auto;
+    height: 6px;
+    background: linear-gradient(#f79a80, var(--cord) 45%, #b04c33);
+  }
+}
+
+@media (width >= 76rem) {
+  .board {
+    --columns: 4;
+  }
+}
+
+/* Movement. Only opacity and position change, so none of it redraws the page. */
+
+[data-motion='on'] .light-warm { animation: drift-warm 41s ease-in-out infinite alternate; }
+[data-motion='on'] .light-cool { animation: drift-cool 53s ease-in-out infinite alternate; }
+[data-motion='on'] .light-coral { animation: drift-coral 67s ease-in-out infinite alternate; }
+
+/* Calls come in at different times. Lengths with no common factor stop them falling into step. */
+[data-motion='on'] .jack:not([data-fit]) .lamp { animation: call 19s linear infinite; }
+[data-motion='on'] .jack:nth-child(3n + 2):not([data-fit]) .lamp { animation-duration: 23s; animation-delay: -9s; }
+[data-motion='on'] .jack:nth-child(4n + 3):not([data-fit]) .lamp { animation-duration: 29s; animation-delay: -21s; }
+[data-motion='on'] .jack:nth-child(5n + 1):not([data-fit]) .lamp { animation-duration: 31s; animation-delay: -4s; }
+[data-motion='on'] .jack:nth-child(7n):not([data-fit]) .lamp { animation-duration: 17s; animation-delay: -13s; }
+[data-motion='on'] .board-group:nth-child(even) .jack:not([data-fit]) .lamp { animation-delay: -6.5s; }
+[data-motion='on'] .board[data-asked] .jack:not([data-fit]) .lamp { animation: none; }
+[data-motion='on'] .jack[data-fit] .lamp { animation: breathe 3.4s ease-in-out infinite alternate; }
+
+[data-motion='on'] .spark { animation: travel 4.6s linear infinite; }
+[data-motion='on'] .spark ~ .spark { animation-delay: -1.5s; animation-duration: 5.1s; }
+[data-motion='on'] .spark ~ .spark ~ .spark { animation-delay: -3.4s; animation-duration: 4.2s; }
+
+/* Two names for one movement. Swapping between them starts it again. */
+[data-motion='on'] .ticket[data-turn='a'] { animation: ticket-a .4s cubic-bezier(.2, .9, .3, 1); }
+[data-motion='on'] .ticket[data-turn='b'] { animation: ticket-b .4s cubic-bezier(.2, .9, .3, 1); }
+
+[data-motion='on'] .steps .lamp { animation: pass 7s linear infinite; }
+[data-motion='on'] .steps li:nth-child(2) .lamp { animation-delay: 1.1s; }
+[data-motion='on'] .steps li:nth-child(3) .lamp { animation-delay: 2.2s; }
+
+/* Set while a section is scrolled out of view. */
+[data-away] .lamp,
+[data-away] .spark {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion='system'] .light-warm { animation: drift-warm 41s ease-in-out infinite alternate; }
+  [data-motion='system'] .light-cool { animation: drift-cool 53s ease-in-out infinite alternate; }
+  [data-motion='system'] .loose { animation: sway 5.5s ease-in-out infinite alternate; }
+}
+
+@keyframes drift-warm {
+  from { transform: none; opacity: .45; }
+  to { transform: translate(38vw, 24vh) scale(1.2); opacity: 1; }
+}
+
+@keyframes drift-cool {
+  from { transform: translateY(20vh); opacity: 1; }
+  to { transform: translate(-34vw, -18vh) scale(1.15); opacity: .4; }
+}
+
+@keyframes drift-coral {
+  from { transform: none; opacity: .3; }
+  to { transform: translate(26vw, -30vh) scale(1.1); opacity: .9; }
+}
+
+@keyframes call {
+  0%, 79% { opacity: 0; }
+  81% { opacity: .55; }
+  83% { opacity: .12; }
+  85%, 88% { opacity: .6; }
+  93%, 100% { opacity: 0; }
+}
+
+@keyframes breathe {
+  from { transform: scale(.9); }
+  to { transform: scale(1.1); }
+}
+
+@keyframes travel {
+  from { offset-distance: 0%; opacity: 0; }
+  7%, 90% { opacity: 1; }
+  to { offset-distance: 100%; opacity: 0; }
+}
+
+@keyframes ticket-a {
+  from { transform: translateY(-1rem) rotate(-.7deg); opacity: 0; }
+}
+
+@keyframes ticket-b {
+  from { transform: translateY(-1rem) rotate(.7deg); opacity: 0; }
+}
+
+@keyframes pass {
+  0% { opacity: 0; }
+  6%, 30% { opacity: 1; }
+  44%, 100% { opacity: 0; }
+}
+
+@keyframes sway {
+  from { transform: rotate(-.9deg); }
+  to { transform: rotate(1.1deg); }
+}
+
+/* High-contrast colours replace the drawn backgrounds, so states need an outline. */
+@media (forced-colors: active) {
+  .strip,
+  .paper,
+  .tip,
+  .terminal,
+  .push,
+  .key,
+  .socket {
+    border: 1px solid;
+  }
+
+  .jack[aria-selected='true'] {
+    outline: 2px solid Highlight;
+  }
+
+  .switch [aria-pressed='true'],
+  .switch input:checked + span,
+  .choice input:checked + .tick {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

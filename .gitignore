@@ -1,0 +1,7 @@
+# Test homes, the local preview and private working notes
+.tmp/
+.preview/
+.work/
+
+node_modules/
+.DS_Store

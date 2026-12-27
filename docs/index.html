@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Master Agent Skill</title>
+<meta name="description" content="One skill that points to all my others. It finds the right one for each request and opens it where it’s already installed.">
+<meta name="author" content="Ethan S-K">
+<meta name="theme-color" content="#284841">
+<link rel="icon" href="art/favicon.svg?v=e820c54edb" type="image/svg+xml">
+<link rel="apple-touch-icon" href="art/icon.png?v=309e694467">
+<link rel="preload" href="art/headline.woff?v=b7987b226c" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="art/label.woff?v=ac64f6c559" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="styles.css?v=2c5298b4e9">
+<link rel="canonical" href="https://ethansk.github.io/master-agent-skill/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Master Agent Skill">
+<meta property="og:description" content="One skill that points to all my others. It finds the right one for each request and opens it where it’s already installed.">
+<meta property="og:url" content="https://ethansk.github.io/master-agent-skill/">
+<meta property="og:image" content="https://ethansk.github.io/master-agent-skill/art/card.png?v=434e925495">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A green switchboard with a coral cord plugged into one lit socket">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Master Agent Skill">
+<meta name="twitter:description" content="One skill that points to all my others. It finds the right one for each request and opens it where it’s already installed.">
+<meta name="twitter:image" content="https://ethansk.github.io/master-agent-skill/art/card.png?v=434e925495">
+<meta name="twitter:image:alt" content="A green switchboard with a coral cord plugged into one lit socket">
+<noscript><link rel="stylesheet" href="no-script.css?v=dfef3b214f"></noscript>
+<link rel="modulepreload" href="ticket.js?v=b975838ef4">
+<link rel="modulepreload" href="setup.js?v=9417cd7f28">
+<link rel="modulepreload" href="setup-command.js?v=897d63be05">
+<link rel="modulepreload" href="selection.js?v=4300fd2adc">
+<link rel="modulepreload" href="motion.js?v=abf42f80a9">
+<link rel="modulepreload" href="list.js?v=8e365528dc">
+<link rel="modulepreload" href="hints.js?v=5b0007b926">
+<link rel="modulepreload" href="demo.js?v=46e58123fe">
+<link rel="modulepreload" href="copy.js?v=7f39ff39ab">
+<link rel="modulepreload" href="board.js?v=f09bc70a51">
+<link rel="modulepreload" href="cord.js?v=024014a40f">
+<link rel="modulepreload" href="match.js?v=73041de3cf">
+<script type="module" src="app.js?v=cceaf95faa"></script>
+</head>
+<body>
+<div class="room" aria-hidden="true"><i class="light light-warm"></i><i class="light light-cool"></i><i class="light light-coral"></i></div>
+<a class="skip" href="#skills">Go to skills</a>
+<svg hidden aria-hidden="true"><symbol id="icon-copy" viewBox="0 0 16 16"><rect x="6" y="6" width="7.5" height="7.5" rx="1.6"/><path d="M10.2 3.6V3.4A1.4 1.4 0 0 0 8.8 2H3.9A1.9 1.9 0 0 0 2 3.9v4.9a1.4 1.4 0 0 0 1.4 1.4h.2"/></symbol><symbol id="icon-check" viewBox="0 0 16 16"><path d="M3 8.6 6.4 12 13 4.4"/></symbol><symbol id="icon-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol><symbol id="icon-open" viewBox="0 0 16 16"><path d="M4.6 11.4 11.4 4.6M5.8 4.6h5.6v5.6"/></symbol><symbol id="icon-close" viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></symbol><symbol id="icon-pause" viewBox="0 0 16 16"><path d="M5.6 3.4v9.2M10.4 3.4v9.2"/></symbol><symbol id="icon-play" viewBox="0 0 16 16"><path d="M5 3.2v9.6L12.8 8Z"/></symbol><symbol id="icon-board" viewBox="0 0 16 16"><circle cx="4.4" cy="4.4" r="1.7"/><circle cx="11.6" cy="4.4" r="1.7"/><circle cx="4.4" cy="11.6" r="1.7"/><circle cx="11.6" cy="11.6" r="1.7"/></symbol><symbol id="icon-list" viewBox="0 0 16 16"><path d="M2.6 4h10.8M2.6 8h10.8M2.6 12h10.8"/></symbol></svg>
+
+<header class="header wrap">
+  <a class="brand" href="/master-agent-skill/"><img src="art/favicon.svg?v=e820c54edb" alt="" width="30" height="30">Master Agent Skill</a>
+<nav class="nav">
+  <a href="#skills">Skills</a>
+  <a href="#setup">Set Up</a>
+  <a href="#help">Help</a>
+  <a href="https://github.com/EthanSK/master-agent-skill">Source</a>
+</nav>
+<button type="button" class="motion" id="motion" hidden><svg class="icon icon-pause" aria-hidden="true"><use href="#icon-pause"/></svg><svg class="icon icon-play" aria-hidden="true"><use href="#icon-play"/></svg><span id="motion-label">Pause motion</span></button>
+</header>
+<main>
+
+<section class="switchboard wrap" id="switchboard" data-view="board" aria-labelledby="title">
+  <div class="title">
+    <h1 id="title">One skill that points to all my others</h1>
+    <p class="lead">Ask your agent for something. Master Agent Skill finds the skill that fits and opens it where it’s already installed.</p>
+  </div>
+
+  <form class="request" id="skills" role="search">
+    <div class="label-row"><label for="ask">What do you want to do?</label><a class="hint" href="#help-matching" data-help="matching" aria-label="How It Finds a Skill">?</a></div>
+    <div class="strip" id="strip">
+      <input type="search" id="ask" placeholder="make replies easier to scan" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <button type="button" class="strip-clear" id="clear" aria-label="Clear" hidden><svg class="icon icon-close" aria-hidden="true"><use href="#icon-close"/></svg></button>
+    </div>
+    <div class="examples"><span id="try">Try</span>
+      <ul aria-labelledby="try">
+        <li><button type="button" data-example="make replies easier to scan">make replies easier to scan</button></li>
+        <li><button type="button" data-example="transcribe a voice note">transcribe a voice note</button></li>
+        <li><button type="button" data-example="recover the dictation I lost">recover the dictation I lost</button></li>
+        <li><button type="button" data-example="expand short links">expand short links</button></li>
+        <li><button type="button" data-example="solder the magic wand">solder the magic wand</button></li>
+        <li><button type="button" data-example="plan an air fryer dinner">plan an air fryer dinner</button></li>
+
+      </ul>
+    </div>
+  </form>
+
+  <div class="ticket-place" id="ticket-place">
+    <div class="ticket-holder" id="ticket-holder">
+      <aside class="ticket paper" id="ticket" aria-labelledby="ticket-name">
+        <button type="button" class="ticket-close" id="ticket-close" aria-label="Close"><svg class="icon icon-close" aria-hidden="true"><use href="#icon-close"/></svg></button>
+        <p class="ticket-from" id="ticket-from">Closest to “make replies easier to scan”</p>
+        <h2 class="skill-name" id="ticket-name">response-preferences</h2>
+        <div id="ticket-body"><div class="skill-body">
+              <p class="skill-about">Apply your response preferences, including section emojis, colours, underlined scanning cues, and clickable references, to assistant commentary and final replies. Also use at startup for new Codex chat titles, Voice families, child audience markers and requested renames.</p>
+              <dl class="facts"><div><dt>Works on</dt><dd>macOS or Linux</dd></div><div><dt>Needs</dt><dd><ul><li>Python 3.9+</li><li>Codex title tools for chat naming</li></ul></dd></div></dl>
+              <div class="actions"><button type="button" class="push" data-add="response-preferences" aria-pressed="false"><svg class="icon icon-plus" aria-hidden="true"><use href="#icon-plus"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg><span data-add-label>Add to setup</span></button>
+                <a href="https://github.com/EthanSK/response-preferences/blob/3383c7e1936301fea638beb0a37021fe8e2a275a/SKILL.md">Skill file</a>
+                <a href="https://github.com/EthanSK/response-preferences/tree/3383c7e1936301fea638beb0a37021fe8e2a275a">Project</a></div>
+            </div></div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="board-place">
+    <div class="bar">
+      <p class="status" id="status" role="status">50 public skills from 25 projects</p>
+      <div class="switch" role="group" aria-label="View">
+        <button type="button" data-view="board" aria-pressed="true"><svg class="icon icon-board" aria-hidden="true"><use href="#icon-board"/></svg>Board</button>
+        <button type="button" data-view="list" aria-pressed="false"><svg class="icon icon-list" aria-hidden="true"><use href="#icon-list"/></svg>List</button>
+      </div>
+    </div>
+    <div class="board" id="board" role="listbox" aria-label="Skills">
+      <div class="board-group" role="group" aria-labelledby="group-ready" data-group="ready">
+        <span class="group-name" id="group-ready">Ready to Add</span>
+        <div class="jacks" role="presentation">
+          <button type="button" class="jack" role="option" id="jack-learned-user-preferences" data-skill="learned-user-preferences" data-mode="install" aria-label="learned-user-preferences" aria-describedby="about-learned-user-preferences" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">learned-user-preferences</span></button>
+          <button type="button" class="jack" role="option" id="jack-recover-missed-speech" data-skill="recover-missed-speech" data-mode="install" aria-label="recover-missed-speech" aria-describedby="about-recover-missed-speech" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">recover-missed-speech</span></button>
+          <button type="button" class="jack" role="option" id="jack-response-preferences" data-skill="response-preferences" data-mode="install" aria-label="response-preferences" aria-describedby="about-response-preferences" aria-selected="true" tabindex="0"><span class="socket"><i class="lamp"></i></span><span class="jack-label">response-preferences</span></button>
+          <button type="button" class="jack" role="option" id="jack-voice-mode-skill" data-skill="voice-mode-skill" data-mode="install" aria-label="voice-mode-skill" aria-describedby="about-voice-mode-skill" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">voice-mode-skill</span></button>
+          <button type="button" class="jack" role="option" id="jack-whats-next" data-skill="whats-next" data-mode="install" aria-label="whats-next" aria-describedby="about-whats-next" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">whats-next</span></button>
+
+        </div>
+      </div>
+      <div class="board-group" role="group" aria-labelledby="group-project-repost-with-agent" data-group="project-repost-with-agent">
+        <span class="group-name" id="group-project-repost-with-agent">Repost-with-agent</span>
+        <div class="jacks" role="presentation">
+          <button type="button" class="jack" role="option" id="jack-repost-backfill" data-skill="repost-backfill" data-mode="guide" aria-label="repost-backfill" aria-describedby="about-repost-backfill" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">backfill</span></button>
+          <button type="button" class="jack" role="option" id="jack-repost-custom-rules" data-skill="repost-custom-rules" data-mode="guide" aria-label="repost-custom-rules" aria-describedby="about-repost-custom-rules" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">custom-rules</span></button>
+          <button type="button" class="jack" role="option" id="jack-repost-dedup" data-skill="repost-dedup" data-mode="guide" aria-label="repost-dedup" aria-describedby="about-repost-dedup" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">dedup</span></button>
+          <button type="button" class="jack" role="option" id="jack-repost-dedup-semantic" data-skill="repost-dedup-semantic" data-mode="guide" aria-label="repost-dedup-semantic" aria-describedby="about-repost-dedup-semantic" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">dedup-semantic</span></button>
+          <button type="button" class="jack" role="option" id="jack-repost-global-dedupe" data-skill="repost-global-dedupe" data-mode="guide" aria-label="repost-global-dedupe" aria-describedby="about-repost-global-dedupe" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">global-dedupe</span></button>
+          <button type="button" class="jack" role="option" id="jack-repost-history" data-skill="repost-history" data-mode="guide" aria-label="repost-history" aria-describedby="about-repost-history" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">history</span></button>
+          <button type="button" class="jack" role="option" id="jack-repost-learnings" data-skill="repost-learnings" data-mode="guide" aria-label="repost-learnings" aria-describedby="about-repost-learnings" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">learnings</span></button>
+          <button type="button" class="jack" role="option" id="jack-repost-listen-for-future-setup" data-skill="repost-listen-for-future-setup" data-mode="guide" aria-label="repost-listen-for-future-setup" aria-describedby="about-repost-listen-for-future-setup" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">listen-for-future-setup</span></button>
+          <button type="button" class="jack" role="option" id="jack-repost-notify" data-skill="repost-notify" data-mode="guide" aria-label="repost-notify" aria-describedby="about-repost-notify" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">notify</span></button>
+          <button type="button" class="jack" role="option" id="jack-repost-pair-list" data-skill="repost-pair-list" data-mode="guide" aria-label="repost-pair-list" aria-describedby="about-repost-pair-list" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">pair-list</span></button>
+          <button type="button" class="jack" role="option" id="jack-repost-pair-setup" data-skill="repost-pair-setup" data-mode="guide" aria-label="repost-pair-setup" aria-describedby="about-repost-pair-setup" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">pair-setup</span></button>
+          <button type="button" class="jack" role="option" id="jack-repost-pair-show" data-skill="repost-pair-show" data-mode="guide" aria-label="repost-pair-show" aria-describedby="about-repost-pair-show" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">pair-show</span></button>
+          <button type="button" class="jack" role="option" id="jack-repost-run" data-skill="repost-run" data-mode="guide" aria-label="repost-run" aria-describedby="about-repost-run" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">run</span></button>
+          <button type="button" class="jack" role="option" id="jack-repost-source-fanout" data-skill="repost-source-fanout" data-mode="guide" aria-label="repost-source-fanout" aria-describedby="about-repost-source-fanout" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">source-fanout</span></button>
+          <button type="button" class="jack" role="option" id="jack-repost-url-expand" data-skill="repost-url-expand" data-mode="guide" aria-label="repost-url-expand" aria-describedby="about-repost-url-expand" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">url-expand</span></button>
+
+        </div>
+      </div>
+      <div class="board-group" role="group" aria-labelledby="group-project-magic-wand" data-group="project-magic-wand">
+        <span class="group-name" id="group-project-magic-wand">magic-wand</span>
+        <div class="jacks" role="presentation">
+          <button type="button" class="jack" role="option" id="jack-learnings" data-skill="learnings" data-mode="guide" aria-label="learnings" aria-describedby="about-learnings" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">learnings</span></button>
+          <button type="button" class="jack" role="option" id="jack-magic-wand-dev" data-skill="magic-wand-dev" data-mode="guide" aria-label="magic-wand-dev" aria-describedby="about-magic-wand-dev" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">dev</span></button>
+          <button type="button" class="jack" role="option" id="jack-magic-wand-manufacturing" data-skill="magic-wand-manufacturing" data-mode="guide" aria-label="magic-wand-manufacturing" aria-describedby="about-magic-wand-manufacturing" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">manufacturing</span></button>
+          <button type="button" class="jack" role="option" id="jack-magic-wand-measurements" data-skill="magic-wand-measurements" data-mode="guide" aria-label="magic-wand-measurements" aria-describedby="about-magic-wand-measurements" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">measurements</span></button>
+          <button type="button" class="jack" role="option" id="jack-magic-wand-print-design" data-skill="magic-wand-print-design" data-mode="guide" aria-label="magic-wand-print-design" aria-describedby="about-magic-wand-print-design" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">print-design</span></button>
+          <button type="button" class="jack" role="option" id="jack-magic-wand-wiring" data-skill="magic-wand-wiring" data-mode="guide" aria-label="magic-wand-wiring" aria-describedby="about-magic-wand-wiring" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">wiring</span></button>
+          <button type="button" class="jack" role="option" id="jack-model-user-requirements" data-skill="model-user-requirements" data-mode="guide" aria-label="model-user-requirements" aria-describedby="about-model-user-requirements" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">model-user-requirements</span></button>
+          <button type="button" class="jack" role="option" id="jack-printability-audit" data-skill="printability-audit" data-mode="guide" aria-label="printability-audit" aria-describedby="about-printability-audit" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">printability-audit</span></button>
+
+        </div>
+      </div>
+      <div class="small-groups" role="presentation"><div class="board-group" role="group" aria-labelledby="group-project-agent-bridge" data-group="project-agent-bridge">
+        <span class="group-name" id="group-project-agent-bridge">agent-bridge</span>
+        <div class="jacks" role="presentation">
+          <button type="button" class="jack" role="option" id="jack-agent-bridge" data-skill="agent-bridge" data-mode="guide" aria-label="agent-bridge" aria-describedby="about-agent-bridge" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">agent-bridge</span></button>
+          <button type="button" class="jack" role="option" id="jack-agent-bridge-openclaw" data-skill="agent-bridge-openclaw" data-mode="guide" aria-label="agent-bridge-openclaw" aria-describedby="about-agent-bridge-openclaw" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">openclaw</span></button>
+
+        </div>
+      </div>
+      <div class="board-group" role="group" aria-labelledby="group-project-agent-summary-hook" data-group="project-agent-summary-hook">
+        <span class="group-name" id="group-project-agent-summary-hook">agent-summary-hook</span>
+        <div class="jacks" role="presentation">
+          <button type="button" class="jack" role="option" id="jack-agent-summary-hook-claude-code" data-skill="agent-summary-hook-claude-code" data-mode="guide" aria-label="agent-summary-hook-claude-code" aria-describedby="about-agent-summary-hook-claude-code" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">claude-code</span></button>
+          <button type="button" class="jack" role="option" id="jack-agent-summary-hook-openclaw" data-skill="agent-summary-hook-openclaw" data-mode="guide" aria-label="agent-summary-hook-openclaw" aria-describedby="about-agent-summary-hook-openclaw" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">openclaw</span></button>
+
+        </div>
+      </div>
+      <div class="board-group" role="group" aria-labelledby="group-project-agentic-mouse" data-group="project-agentic-mouse">
+        <span class="group-name" id="group-project-agentic-mouse">agentic-mouse</span>
+        <div class="jacks" role="presentation">
+          <button type="button" class="jack" role="option" id="jack-agentic-mouse-project" data-skill="agentic-mouse-project" data-mode="guide" aria-label="agentic-mouse-project" aria-describedby="about-agentic-mouse-project" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">project</span></button>
+          <button type="button" class="jack" role="option" id="jack-repair-stay-window-layouts" data-skill="repair-stay-window-layouts" data-mode="guide" aria-label="repair-stay-window-layouts" aria-describedby="about-repair-stay-window-layouts" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">repair-stay-window-layouts</span></button>
+
+        </div>
+      </div>
+      <div class="board-group" role="group" aria-labelledby="group-project-codex-model-bar" data-group="project-codex-model-bar">
+        <span class="group-name" id="group-project-codex-model-bar">codex-model-bar</span>
+        <div class="jacks" role="presentation">
+          <button type="button" class="jack" role="option" id="jack-model-bar-button-order" data-skill="model-bar-button-order" data-mode="guide" aria-label="model-bar-button-order" aria-describedby="about-model-bar-button-order" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">button-order</span></button>
+          <button type="button" class="jack" role="option" id="jack-model-bar-settings" data-skill="model-bar-settings" data-mode="guide" aria-label="model-bar-settings" aria-describedby="about-model-bar-settings" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">settings</span></button>
+
+        </div>
+      </div>
+      </div>
+      <div class="board-group" role="group" aria-labelledby="group-other" data-group="other">
+        <span class="group-name" id="group-other">Other Projects</span>
+        <div class="jacks" role="presentation">
+          <button type="button" class="jack" role="option" id="jack-agent-flow-rekordbox" data-skill="agent-flow-rekordbox" data-mode="guide" aria-label="agent-flow-rekordbox" aria-describedby="about-agent-flow-rekordbox" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">agent-flow-rekordbox</span></button>
+          <button type="button" class="jack" role="option" id="jack-agentic-air-frying" data-skill="agentic-air-frying" data-mode="guide" aria-label="agentic-air-frying" aria-describedby="about-agentic-air-frying" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">agentic-air-frying</span></button>
+          <button type="button" class="jack" role="option" id="jack-ai-daw-daw" data-skill="ai-daw-daw" data-mode="guide" aria-label="ai-daw-daw" aria-describedby="about-ai-daw-daw" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">ai-daw-daw</span></button>
+          <button type="button" class="jack" role="option" id="jack-assistant-burst-summary" data-skill="assistant-burst-summary" data-mode="guide" aria-label="assistant-burst-summary" aria-describedby="about-assistant-burst-summary" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">assistant-burst-summary</span></button>
+          <button type="button" class="jack" role="option" id="jack-deepgram-stt" data-skill="deepgram-stt" data-mode="guide" aria-label="deepgram-stt" aria-describedby="about-deepgram-stt" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">deepgram-stt</span></button>
+          <button type="button" class="jack" role="option" id="jack-emoji-consistency" data-skill="emoji-consistency" data-mode="guide" aria-label="emoji-consistency" aria-describedby="about-emoji-consistency" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">emoji-consistency</span></button>
+          <button type="button" class="jack" role="option" id="jack-gong-room" data-skill="gong-room" data-mode="guide" aria-label="gong-room" aria-describedby="about-gong-room" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">gong-room</span></button>
+          <button type="button" class="jack" role="option" id="jack-hello-chat" data-skill="hello-chat" data-mode="guide" aria-label="hello-chat" aria-describedby="about-hello-chat" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">hello-chat</span></button>
+          <button type="button" class="jack" role="option" id="jack-local-web-debug-mode" data-skill="local-web-debug-mode" data-mode="guide" aria-label="local-web-debug-mode" aria-describedby="about-local-web-debug-mode" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">local-web-debug-mode</span></button>
+          <button type="button" class="jack" role="option" id="jack-outstanding-items" data-skill="outstanding-items" data-mode="guide" aria-label="outstanding-items" aria-describedby="about-outstanding-items" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">outstanding-items</span></button>
+          <button type="button" class="jack" role="option" id="jack-pre-commit-codex-review" data-skill="pre-commit-codex-review" data-mode="guide" aria-label="pre-commit-codex-review" aria-describedby="about-pre-commit-codex-review" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">pre-commit-codex-review</span></button>
+          <button type="button" class="jack" role="option" id="jack-self-reload-plugins-mac" data-skill="self-reload-plugins-mac" data-mode="guide" aria-label="self-reload-plugins-mac" aria-describedby="about-self-reload-plugins-mac" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">self-reload-plugins-mac</span></button>
+          <button type="button" class="jack" role="option" id="jack-self-reload-plugins-windows" data-skill="self-reload-plugins-windows" data-mode="guide" aria-label="self-reload-plugins-windows" aria-describedby="about-self-reload-plugins-windows" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">self-reload-plugins-windows</span></button>
+          <button type="button" class="jack" role="option" id="jack-update-delivery-history" data-skill="update-delivery-history" data-mode="guide" aria-label="update-delivery-history" aria-describedby="about-update-delivery-history" aria-selected="false" tabindex="-1"><span class="socket"><i class="lamp"></i></span><span class="jack-label">update-delivery-history</span></button>
+
+        </div>
+      </div>
+
+    </div>
+    <div class="list" id="list" hidden>
+      <ul class="skill-list" id="list-matches" aria-label="Skills that fit" hidden></ul>
+      <section class="list-group" aria-labelledby="list-ready">
+        <h2 class="group-name" id="list-ready">Ready to Add</h2>
+        <ul class="skill-list">
+          <li class="skill" id="skill-learned-user-preferences" data-id="learned-user-preferences" data-name="learned-user-preferences" data-project="learned-user-preferences" data-mode="install" data-requires="" data-platforms="darwin linux">
+            <h3 class="skill-name">learned-user-preferences</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-learned-user-preferences">Use whenever you want to learn about the kinds of things the user wants.</p>
+              <dl class="facts"><div><dt>Works on</dt><dd>macOS or Linux</dd></div><div><dt>Needs</dt><dd><ul><li>Python 3</li><li>A writable private preferences folder</li></ul></dd></div></dl>
+              <div class="actions"><button type="button" class="push" data-add="learned-user-preferences" aria-pressed="false"><svg class="icon icon-plus" aria-hidden="true"><use href="#icon-plus"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg><span data-add-label>Add to setup</span></button>
+                <a href="https://github.com/EthanSK/learned-user-preferences/blob/214e15d434d9c641fb634458113251203c0f3cf1/SKILL.md">Skill file</a>
+                <a href="https://github.com/EthanSK/learned-user-preferences/tree/214e15d434d9c641fb634458113251203c0f3cf1">Project</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-recover-missed-speech" data-id="recover-missed-speech" data-name="recover-missed-speech" data-project="recover-missed-speech" data-mode="install" data-requires="" data-platforms="darwin">
+            <h3 class="skill-name">recover-missed-speech</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-recover-missed-speech">Recover missed, paused or cut-off dictation from a saved voice session or the isolated microphone in an existing OBS or OBS++ MKV, even during recording.</p>
+              <dl class="facts"><div><dt>Works on</dt><dd>macOS</dd></div><div><dt>Needs</dt><dd><ul><li>Saved voice audio or an isolated OBS microphone track</li></ul></dd></div></dl>
+              <div class="actions"><button type="button" class="push" data-add="recover-missed-speech" aria-pressed="false"><svg class="icon icon-plus" aria-hidden="true"><use href="#icon-plus"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg><span data-add-label>Add to setup</span></button>
+                <a href="https://github.com/EthanSK/recover-missed-speech/blob/472ac16990fd8c9c2a417b9f0a491dd1a386120a/SKILL.md">Skill file</a>
+                <a href="https://github.com/EthanSK/recover-missed-speech/tree/472ac16990fd8c9c2a417b9f0a491dd1a386120a">Project</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-response-preferences" data-id="response-preferences" data-name="response-preferences" data-project="response-preferences" data-mode="install" data-requires="" data-platforms="darwin linux">
+            <h3 class="skill-name">response-preferences</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-response-preferences">Apply your response preferences, including section emojis, colours, underlined scanning cues, and clickable references, to assistant commentary and final replies. Also use at startup for new Codex chat titles, Voice families, child audience markers and requested renames.</p>
+              <dl class="facts"><div><dt>Works on</dt><dd>macOS or Linux</dd></div><div><dt>Needs</dt><dd><ul><li>Python 3.9+</li><li>Codex title tools for chat naming</li></ul></dd></div></dl>
+              <div class="actions"><button type="button" class="push" data-add="response-preferences" aria-pressed="false"><svg class="icon icon-plus" aria-hidden="true"><use href="#icon-plus"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg><span data-add-label>Add to setup</span></button>
+                <a href="https://github.com/EthanSK/response-preferences/blob/3383c7e1936301fea638beb0a37021fe8e2a275a/SKILL.md">Skill file</a>
+                <a href="https://github.com/EthanSK/response-preferences/tree/3383c7e1936301fea638beb0a37021fe8e2a275a">Project</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-voice-mode-skill" data-id="voice-mode-skill" data-name="voice-mode-skill" data-project="voice-mode-skill" data-mode="install" data-requires="response-preferences whats-next learned-user-preferences" data-platforms="darwin">
+            <h3 class="skill-name">voice-mode-skill</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-voice-mode-skill">Use during live Voice for first-handoff speed setup after pinning, direct answers, quick repeats, interruptions, preserving your full context every time Voice invokes the underlying work model, handing work to new or existing chats, relaying questions for the user, current-call controls including Bye Chat, Hey Mac command ownership and voice-chat naming.</p>
+              <dl class="facts"><div><dt>Works on</dt><dd>macOS</dd></div><div><dt>Needs</dt><dd><ul><li>Codex Voice and chat tools</li><li>Check host integrations before use</li></ul></dd></div><div><dt>Also adds</dt><dd>response-preferences, whats-next, learned-user-preferences</dd></div></dl>
+              <div class="actions"><button type="button" class="push" data-add="voice-mode-skill" aria-pressed="false"><svg class="icon icon-plus" aria-hidden="true"><use href="#icon-plus"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg><span data-add-label>Add to setup</span></button>
+                <a href="https://github.com/EthanSK/voice-mode-skill/blob/39ce6e264c94d0220bbb072b13f81ef82d64926c/SKILL.md">Skill file</a>
+                <a href="https://github.com/EthanSK/voice-mode-skill/tree/39ce6e264c94d0220bbb072b13f81ef82d64926c">Project</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-whats-next" data-id="whats-next" data-name="whats-next" data-project="whats-next" data-mode="install" data-requires="" data-platforms="darwin linux">
+            <h3 class="skill-name">whats-next</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-whats-next">Choose your next chat or action only during an active live Voice conversation.</p>
+              <dl class="facts"><div><dt>Works on</dt><dd>macOS or Linux</dd></div><div><dt>Needs</dt><dd><ul><li>Live Voice and chat tools</li></ul></dd></div></dl>
+              <div class="actions"><button type="button" class="push" data-add="whats-next" aria-pressed="false"><svg class="icon icon-plus" aria-hidden="true"><use href="#icon-plus"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg><span data-add-label>Add to setup</span></button>
+                <a href="https://github.com/EthanSK/whats-next/blob/07dcb5f8aff638d9babb6c1e2a8070b6cad05693/SKILL.md">Skill file</a>
+                <a href="https://github.com/EthanSK/whats-next/tree/07dcb5f8aff638d9babb6c1e2a8070b6cad05693">Project</a></div>
+            </div>
+          </li>
+
+        </ul>
+      </section>
+      <section class="list-group" aria-labelledby="list-project-repost-with-agent">
+        <h2 class="group-name" id="list-project-repost-with-agent">Repost-with-agent</h2>
+        <ul class="skill-list">
+          <li class="skill" id="skill-repost-backfill" data-id="repost-backfill" data-name="repost-backfill" data-project="Repost-with-agent" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">repost-backfill</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-repost-backfill">Walk back through historical source posts and repost the missing ones (newest-first).</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Use the host’s plugin installer</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/Repost-with-agent/tree/dca236e808bbc678d31e388bdf9c5ae081b5a749"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/Repost-with-agent/blob/dca236e808bbc678d31e388bdf9c5ae081b5a749/skills/repost-backfill/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-repost-custom-rules" data-id="repost-custom-rules" data-name="repost-custom-rules" data-project="Repost-with-agent" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">repost-custom-rules</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-repost-custom-rules">User-configured allow/skip rules for Repost-with-agent candidates.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Use the host’s plugin installer</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/Repost-with-agent/tree/dca236e808bbc678d31e388bdf9c5ae081b5a749"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/Repost-with-agent/blob/dca236e808bbc678d31e388bdf9c5ae081b5a749/skills/repost-custom-rules/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-repost-dedup" data-id="repost-dedup" data-name="repost-dedup" data-project="Repost-with-agent" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">repost-dedup</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-repost-dedup">Reference for the Repost-with-agent dedupe algorithm — how to check a candidate against per-pair history, the global cross-pair ledger, and recent destination posts to avoid double-posting.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Use the host’s plugin installer</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/Repost-with-agent/tree/dca236e808bbc678d31e388bdf9c5ae081b5a749"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/Repost-with-agent/blob/dca236e808bbc678d31e388bdf9c5ae081b5a749/skills/repost-dedup/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-repost-dedup-semantic" data-id="repost-dedup-semantic" data-name="repost-dedup-semantic" data-project="Repost-with-agent" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">repost-dedup-semantic</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-repost-dedup-semantic">Layer 2 semantic-similarity dedupe for Repost-with-agent.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Use the host’s plugin installer</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/Repost-with-agent/tree/dca236e808bbc678d31e388bdf9c5ae081b5a749"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/Repost-with-agent/blob/dca236e808bbc678d31e388bdf9c5ae081b5a749/skills/repost-dedup-semantic/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-repost-global-dedupe" data-id="repost-global-dedupe" data-name="repost-global-dedupe" data-project="Repost-with-agent" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">repost-global-dedupe</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-repost-global-dedupe">Cross-pair/global dedupe for Repost-with-agent.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Use the host’s plugin installer</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/Repost-with-agent/tree/dca236e808bbc678d31e388bdf9c5ae081b5a749"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/Repost-with-agent/blob/dca236e808bbc678d31e388bdf9c5ae081b5a749/skills/repost-global-dedupe/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-repost-history" data-id="repost-history" data-name="repost-history" data-project="Repost-with-agent" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">repost-history</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-repost-history">Read the per-pair posted.jsonl history file and show recent entries.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Use the host’s plugin installer</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/Repost-with-agent/tree/dca236e808bbc678d31e388bdf9c5ae081b5a749"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/Repost-with-agent/blob/dca236e808bbc678d31e388bdf9c5ae081b5a749/skills/repost-history/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-repost-learnings" data-id="repost-learnings" data-name="repost-learnings" data-project="Repost-with-agent" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">repost-learnings</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-repost-learnings">Read + write the per-pair learnings.md file so the running agent builds up institutional knowledge over time and doesn't re-figure the same platform quirks every run.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Use the host’s plugin installer</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/Repost-with-agent/tree/dca236e808bbc678d31e388bdf9c5ae081b5a749"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/Repost-with-agent/blob/dca236e808bbc678d31e388bdf9c5ae081b5a749/skills/repost-learnings/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-repost-listen-for-future-setup" data-id="repost-listen-for-future-setup" data-name="repost-listen-for-future-setup" data-project="Repost-with-agent" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">repost-listen-for-future-setup</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-repost-listen-for-future-setup">Install current-harness scheduler entries for Repost-with-agent.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Use the host’s plugin installer</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/Repost-with-agent/tree/dca236e808bbc678d31e388bdf9c5ae081b5a749"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/Repost-with-agent/blob/dca236e808bbc678d31e388bdf9c5ae081b5a749/skills/repost-listen-for-future-setup/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-repost-notify" data-id="repost-notify" data-name="repost-notify" data-project="Repost-with-agent" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">repost-notify</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-repost-notify">Send the configured user-facing confirmation after a successful repost publish or aggregate source-item fanout, OR test that notification delivery is wired up.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Use the host’s plugin installer</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/Repost-with-agent/tree/dca236e808bbc678d31e388bdf9c5ae081b5a749"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/Repost-with-agent/blob/dca236e808bbc678d31e388bdf9c5ae081b5a749/skills/repost-notify/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-repost-pair-list" data-id="repost-pair-list" data-name="repost-pair-list" data-project="Repost-with-agent" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">repost-pair-list</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-repost-pair-list">List all configured Repost-with-agent pairs with their mode, runMode, schedule, and last-run summary.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Use the host’s plugin installer</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/Repost-with-agent/tree/dca236e808bbc678d31e388bdf9c5ae081b5a749"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/Repost-with-agent/blob/dca236e808bbc678d31e388bdf9c5ae081b5a749/skills/repost-pair-list/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-repost-pair-setup" data-id="repost-pair-setup" data-name="repost-pair-setup" data-project="Repost-with-agent" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">repost-pair-setup</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-repost-pair-setup">Create or save a new Repost-with-agent source → destination pair.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Use the host’s plugin installer</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/Repost-with-agent/tree/dca236e808bbc678d31e388bdf9c5ae081b5a749"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/Repost-with-agent/blob/dca236e808bbc678d31e388bdf9c5ae081b5a749/skills/repost-pair-setup/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-repost-pair-show" data-id="repost-pair-show" data-name="repost-pair-show" data-project="Repost-with-agent" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">repost-pair-show</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-repost-pair-show">Show full details for one Repost-with-agent pair, including config, recent posts, recent audit events, and learnings.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Use the host’s plugin installer</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/Repost-with-agent/tree/dca236e808bbc678d31e388bdf9c5ae081b5a749"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/Repost-with-agent/blob/dca236e808bbc678d31e388bdf9c5ae081b5a749/skills/repost-pair-show/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-repost-run" data-id="repost-run" data-name="repost-run" data-project="Repost-with-agent" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">repost-run</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-repost-run">Run Repost-with-agent for one pair, all enabled pairs, or an explicit subset — scrape source, dedupe (local + destination), expand URLs, publish when allowed, append history, and notify the user.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Use the host’s plugin installer</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/Repost-with-agent/tree/dca236e808bbc678d31e388bdf9c5ae081b5a749"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/Repost-with-agent/blob/dca236e808bbc678d31e388bdf9c5ae081b5a749/skills/repost-run/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-repost-source-fanout" data-id="repost-source-fanout" data-name="repost-source-fanout" data-project="Repost-with-agent" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">repost-source-fanout</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-repost-source-fanout">Process one selected source item across every enabled destination pair for that source, especially scheduled/backfill slots.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Use the host’s plugin installer</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/Repost-with-agent/tree/dca236e808bbc678d31e388bdf9c5ae081b5a749"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/Repost-with-agent/blob/dca236e808bbc678d31e388bdf9c5ae081b5a749/skills/repost-source-fanout/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-repost-url-expand" data-id="repost-url-expand" data-name="repost-url-expand" data-project="Repost-with-agent" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">repost-url-expand</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-repost-url-expand">Expand shortened URLs (lnkd.in, t.co, bit.ly, buff.ly, etc.) in a draft post body to their canonical form before publishing.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Use the host’s plugin installer</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/Repost-with-agent/tree/dca236e808bbc678d31e388bdf9c5ae081b5a749"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/Repost-with-agent/blob/dca236e808bbc678d31e388bdf9c5ae081b5a749/skills/repost-url-expand/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+
+        </ul>
+      </section>
+      <section class="list-group" aria-labelledby="list-project-magic-wand">
+        <h2 class="group-name" id="list-project-magic-wand">magic-wand</h2>
+        <ul class="skill-list">
+          <li class="skill" id="skill-learnings" data-id="learnings" data-name="learnings" data-project="magic-wand" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">learnings</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-learnings">Use before Magic Wand bug fixes, regressions or fragile hardware and receiver changes, and after work yields a durable verified lesson.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Open the magic-wand project and follow its setup instructions</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/magic-wand/tree/e8d34a7b32fe8d9b920b2ea08f3c2ae903d80b2e"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/magic-wand/blob/e8d34a7b32fe8d9b920b2ea08f3c2ae903d80b2e/.agents/skills/learnings/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-magic-wand-dev" data-id="magic-wand-dev" data-name="magic-wand-dev" data-project="magic-wand" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">magic-wand-dev</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-magic-wand-dev">Use for Magic Wand firmware, native receiver, HUD or speech integration, installation, publication, hardware-prototype changes and version-linked behaviour snapshots.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Open the magic-wand project and follow its setup instructions</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/magic-wand/tree/e8d34a7b32fe8d9b920b2ea08f3c2ae903d80b2e"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/magic-wand/blob/e8d34a7b32fe8d9b920b2ea08f3c2ae903d80b2e/.agents/skills/magic-wand-dev/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-magic-wand-manufacturing" data-id="magic-wand-manufacturing" data-name="magic-wand-manufacturing" data-project="magic-wand" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">magic-wand-manufacturing</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-magic-wand-manufacturing">Plan Magic Wand manufacturing from prototypes to repeat builds, pilot batches and production handoff.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Open the magic-wand project and follow its setup instructions</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/magic-wand/tree/e8d34a7b32fe8d9b920b2ea08f3c2ae903d80b2e"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/magic-wand/blob/e8d34a7b32fe8d9b920b2ea08f3c2ae903d80b2e/.agents/skills/magic-wand-manufacturing/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-magic-wand-measurements" data-id="magic-wand-measurements" data-name="magic-wand-measurements" data-project="magic-wand" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">magic-wand-measurements</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-magic-wand-measurements">Find, record and verify Magic Wand measurements and their sources.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Open the magic-wand project and follow its setup instructions</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/magic-wand/tree/e8d34a7b32fe8d9b920b2ea08f3c2ae903d80b2e"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/magic-wand/blob/e8d34a7b32fe8d9b920b2ea08f3c2ae903d80b2e/.agents/skills/magic-wand-measurements/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-magic-wand-print-design" data-id="magic-wand-print-design" data-name="magic-wand-print-design" data-project="magic-wand" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">magic-wand-print-design</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-magic-wand-print-design">Revise Magic Wand printable hardware, CAD, assembly previews and Bambu projects, including prototype engraving and clean manufacturer exports.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Open the magic-wand project and follow its setup instructions</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/magic-wand/tree/e8d34a7b32fe8d9b920b2ea08f3c2ae903d80b2e"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/magic-wand/blob/e8d34a7b32fe8d9b920b2ea08f3c2ae903d80b2e/.agents/skills/magic-wand-print-design/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-magic-wand-wiring" data-id="magic-wand-wiring" data-name="magic-wand-wiring" data-project="magic-wand" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">magic-wand-wiring</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-magic-wand-wiring">Identify Magic Wand wiring and guide soldering, OP1/Choc/DFRobot lead checks, or XIAO Sense board replacement.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Open the magic-wand project and follow its setup instructions</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/magic-wand/tree/e8d34a7b32fe8d9b920b2ea08f3c2ae903d80b2e"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/magic-wand/blob/e8d34a7b32fe8d9b920b2ea08f3c2ae903d80b2e/.agents/skills/magic-wand-wiring/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-model-user-requirements" data-id="model-user-requirements" data-name="model-user-requirements" data-project="magic-wand" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">model-user-requirements</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-model-user-requirements">Look up the user's requirements before changing any Magic Wand 3D model, coupon, printable kit, plate or mechanical assembly preview.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Open the magic-wand project and follow its setup instructions</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/magic-wand/tree/e8d34a7b32fe8d9b920b2ea08f3c2ae903d80b2e"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/magic-wand/blob/e8d34a7b32fe8d9b920b2ea08f3c2ae903d80b2e/.agents/skills/model-user-requirements/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-printability-audit" data-id="printability-audit" data-name="printability-audit" data-project="magic-wand" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">printability-audit</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-printability-audit">Before finishing any 3D model, coupon or print project in this repository, assess actual sliced holes, supports, removal access and likely snap or collapse points independently of the CAD author.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Open the magic-wand project and follow its setup instructions</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/magic-wand/tree/e8d34a7b32fe8d9b920b2ea08f3c2ae903d80b2e"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/magic-wand/blob/e8d34a7b32fe8d9b920b2ea08f3c2ae903d80b2e/.agents/skills/printability-audit/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+
+        </ul>
+      </section>
+      <section class="list-group" aria-labelledby="list-project-agent-bridge">
+        <h2 class="group-name" id="list-project-agent-bridge">agent-bridge</h2>
+        <ul class="skill-list">
+          <li class="skill" id="skill-agent-bridge" data-id="agent-bridge" data-name="agent-bridge" data-project="agent-bridge" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">agent-bridge</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-agent-bridge">You are an AI coding agent with agent-bridge installed.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Set up agent-bridge first and use its installation instructions</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/agent-bridge/tree/0c7c0404fe29f3a2a98e68da1f89ce2fb8196d50"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/agent-bridge/blob/0c7c0404fe29f3a2a98e68da1f89ce2fb8196d50/skills/bridge/skill.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-agent-bridge-openclaw" data-id="agent-bridge-openclaw" data-name="agent-bridge" data-project="agent-bridge" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">agent-bridge-openclaw</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-agent-bridge-openclaw">Bridge AI coding agents across machines over SSH.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Set up agent-bridge first and use its installation instructions</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/agent-bridge/tree/0c7c0404fe29f3a2a98e68da1f89ce2fb8196d50"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/agent-bridge/blob/0c7c0404fe29f3a2a98e68da1f89ce2fb8196d50/skills/openclaw/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+
+        </ul>
+      </section>
+      <section class="list-group" aria-labelledby="list-project-agent-summary-hook">
+        <h2 class="group-name" id="list-project-agent-summary-hook">agent-summary-hook</h2>
+        <ul class="skill-list">
+          <li class="skill" id="skill-agent-summary-hook-claude-code" data-id="agent-summary-hook-claude-code" data-name="agent-summary-hook-claude-code" data-project="agent-summary-hook" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">agent-summary-hook-claude-code</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-agent-summary-hook-claude-code">Install/operate the Claude Code side of agent-summary-hook burst summaries.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Set up agent-summary-hook first and use its installation instructions</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/agent-summary-hook/tree/f3a09d75747c2e9fad1112bae1d1317b389fc7aa"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/agent-summary-hook/blob/f3a09d75747c2e9fad1112bae1d1317b389fc7aa/integrations/claude-code/skill/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-agent-summary-hook-openclaw" data-id="agent-summary-hook-openclaw" data-name="agent-summary-hook-openclaw" data-project="agent-summary-hook" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">agent-summary-hook-openclaw</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-agent-summary-hook-openclaw">Install/operate the OpenClaw side of agent-summary-hook burst summaries.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Set up agent-summary-hook first and use its installation instructions</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/agent-summary-hook/tree/f3a09d75747c2e9fad1112bae1d1317b389fc7aa"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/agent-summary-hook/blob/f3a09d75747c2e9fad1112bae1d1317b389fc7aa/integrations/openclaw/skill/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+
+        </ul>
+      </section>
+      <section class="list-group" aria-labelledby="list-project-agentic-mouse">
+        <h2 class="group-name" id="list-project-agentic-mouse">agentic-mouse</h2>
+        <ul class="skill-list">
+          <li class="skill" id="skill-agentic-mouse-project" data-id="agentic-mouse-project" data-name="agentic-mouse-project" data-project="agentic-mouse" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">agentic-mouse-project</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-agentic-mouse-project">Mandatory Agentic Mouse project contracts for physical controls, runtime modes, HUDs, app-specific mappings, Magic Wand, tests and related source.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Open the agentic-mouse project and follow its setup instructions</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/agentic-mouse/tree/66170e6047f1efc8dda1a32bdf901f95947b04e8"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/agentic-mouse/blob/66170e6047f1efc8dda1a32bdf901f95947b04e8/.agents/skills/agentic-mouse-project/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-repair-stay-window-layouts" data-id="repair-stay-window-layouts" data-name="repair-stay-window-layouts" data-project="agentic-mouse" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">repair-stay-window-layouts</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-repair-stay-window-layouts">Diagnose and repair Stay (Cordless Dog) saved window layouts when the user reports issues with Stay, says Stay is broken or windows are not restoring, Restore is disabled, the monitor layout does not match, or Organize Windows fires without moving windows.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Open the agentic-mouse project and follow its setup instructions</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/agentic-mouse/tree/66170e6047f1efc8dda1a32bdf901f95947b04e8"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/agentic-mouse/blob/66170e6047f1efc8dda1a32bdf901f95947b04e8/.agents/skills/repair-stay-window-layouts/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+
+        </ul>
+      </section>
+      <section class="list-group" aria-labelledby="list-project-codex-model-bar">
+        <h2 class="group-name" id="list-project-codex-model-bar">codex-model-bar</h2>
+        <ul class="skill-list">
+          <li class="skill" id="skill-model-bar-button-order" data-id="model-bar-button-order" data-name="model-bar-button-order" data-project="codex-model-bar" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">model-bar-button-order</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-model-bar-button-order">Keep Codex Model Bar buttons grouped and ordered when adding or revealing models, adding generations, restoring order after a catalogue refresh, or reviewing button-order changes.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Open the codex-model-bar project and follow its setup instructions</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/codex-model-bar/tree/b371b35cdff715377427d3c5dfcfcd203758072f"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/codex-model-bar/blob/b371b35cdff715377427d3c5dfcfcd203758072f/.agents/skills/model-bar-button-order/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-model-bar-settings" data-id="model-bar-settings" data-name="model-bar-settings" data-project="codex-model-bar" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">model-bar-settings</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-model-bar-settings">Keep Codex Model Bar’s Settings window complete when adding, changing, removing or reviewing toolbar right-click actions, submenus, saved preferences or Settings controls.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Open the codex-model-bar project and follow its setup instructions</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/codex-model-bar/tree/b371b35cdff715377427d3c5dfcfcd203758072f"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/codex-model-bar/blob/b371b35cdff715377427d3c5dfcfcd203758072f/.agents/skills/model-bar-settings/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+
+        </ul>
+      </section>
+      <section class="list-group" aria-labelledby="list-other">
+        <h2 class="group-name" id="list-other">Other Projects</h2>
+        <ul class="skill-list">
+          <li class="skill" id="skill-agent-flow-rekordbox" data-id="agent-flow-rekordbox" data-name="agent-flow-rekordbox" data-project="agentic-dj" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">agent-flow-rekordbox</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-agent-flow-rekordbox">Create, amend, or finish requested Rekordbox playlists from an existing owned, downloaded, analysed music library, including spoken requests through Agent Flow.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Open the agentic-dj project and follow its setup instructions</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/agentic-dj/tree/7388185cc6d5dd94d5aaa85ebc548490bbe99762"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/agentic-dj/blob/7388185cc6d5dd94d5aaa85ebc548490bbe99762/.agents/skills/agent-flow-rekordbox/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-agentic-air-frying" data-id="agentic-air-frying" data-name="agentic-air-frying" data-project="agentic-air-frying" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">agentic-air-frying</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-agentic-air-frying">Plan single- or dual-drawer air-fryer meals from recent grocery orders or ingredients on hand.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Set up agentic-air-frying first and use its installation instructions</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/agentic-air-frying/tree/60caf11cc3c1f05a5ee165a5f1900946650e3125"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/agentic-air-frying/blob/60caf11cc3c1f05a5ee165a5f1900946650e3125/skills/agentic-air-frying/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-ai-daw-daw" data-id="ai-daw-daw" data-name="ai-daw-daw" data-project="ai-daw-daw" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">ai-daw-daw</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-ai-daw-daw">Create music sketches from voice notes, humming, singing, beatboxing, metronome requests, and spoken arrangement instructions.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Set up ai-daw-daw first and use its installation instructions</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/ai-daw-daw/tree/52a47d367024ab57c01daddec59b3897ade81040"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/ai-daw-daw/blob/52a47d367024ab57c01daddec59b3897ade81040/skills/ai-daw-daw/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-assistant-burst-summary" data-id="assistant-burst-summary" data-name="assistant-burst-summary" data-project="assistant-burst-summary-hook" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">assistant-burst-summary</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-assistant-burst-summary">Install, configure, validate, or explain the assistant burst summary hook for OpenClaw and Claude Code.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Set up assistant-burst-summary-hook first and use its installation instructions</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/assistant-burst-summary-hook/tree/0dcc6ddf313de284852728fc658ffc9cb2a9d006"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/assistant-burst-summary-hook/blob/0dcc6ddf313de284852728fc658ffc9cb2a9d006/skills/assistant-burst-summary/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-deepgram-stt" data-id="deepgram-stt" data-name="deepgram-stt" data-project="claude-code-deepgram-stt-skill" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">deepgram-stt</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-deepgram-stt">Transcribe audio files (voice notes, recordings, podcasts) to text using Deepgram Nova-3.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Claude Code and a Deepgram account. Usage may cost money.</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/claude-code-deepgram-stt-skill/tree/2865c3ccbddbba7674285430f6ef2e1b4b3a5a13"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/claude-code-deepgram-stt-skill/blob/2865c3ccbddbba7674285430f6ef2e1b4b3a5a13/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-emoji-consistency" data-id="emoji-consistency" data-name="emoji-consistency" data-project="emoji-consistency" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">emoji-consistency</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-emoji-consistency">Keep emoji usage consistent across sessions.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Claude Code and local emoji history</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/emoji-consistency/tree/7fc3568c0e410136fad89cb6e8b92919fb27cb5d"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/emoji-consistency/blob/7fc3568c0e410136fad89cb6e8b92919fb27cb5d/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-gong-room" data-id="gong-room" data-name="gong-room" data-project="gong-room" data-mode="guide" data-requires="" data-platforms="darwin">
+            <h3 class="skill-name">gong-room</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-gong-room">Set up and manage the Gong Room on a Mac.</p>
+              <dl class="facts"><div><dt>Works on</dt><dd>macOS</dd></div><div><dt>Before you start</dt><dd><ul><li>Mac with Python 3.11 and a local sound player</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/gong-room/tree/9a368768e180e4f1f12ba3101d8e9e7ddbad1c34"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/gong-room/blob/9a368768e180e4f1f12ba3101d8e9e7ddbad1c34/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-hello-chat" data-id="hello-chat" data-name="hello-chat" data-project="hey-mac" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">hello-chat</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-hello-chat">Implement, diagnose, test, install, or release this repository's native macOS wake-phrase app.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Open the hey-mac project and follow its setup instructions</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/hey-mac/tree/d436b5893401d429c53a3611eda25deb0bf3f3c8"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/hey-mac/blob/d436b5893401d429c53a3611eda25deb0bf3f3c8/.agents/skills/hello-chat/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-local-web-debug-mode" data-id="local-web-debug-mode" data-name="local-web-debug-mode" data-project="local-web-debug-mode" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">local-web-debug-mode</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-local-web-debug-mode">Use when debugging a local web app by starting its normal dev server plus a dedicated local debug ingest server, forwarding temporary dev-only client logs there, and inspecting live NDJSON logs without asking the user to paste browser output.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>A local development server and the project’s debug tools</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/local-web-debug-mode/tree/34094e4f15a720c34ab5d5176b2b8dadd9d5a629"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/local-web-debug-mode/blob/34094e4f15a720c34ab5d5176b2b8dadd9d5a629/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-outstanding-items" data-id="outstanding-items" data-name="outstanding-items" data-project="outstanding-items" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">outstanding-items</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-outstanding-items">Hold the user's ledger of outstanding items so nothing is dropped, reconcile proven completions into Done, keep the whole list out of the chat, maintain an actionable next step whenever work remains, and end the final response of each turn with one compact recommendation plus a link to the editable HTML Full outstanding items view.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Use the host’s plugin installer</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/outstanding-items/tree/c0099a945674aaf0edd46f39cb765f3628c69e9f"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/outstanding-items/blob/c0099a945674aaf0edd46f39cb765f3628c69e9f/plugins/outstanding-items/skills/outstanding-items/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-pre-commit-codex-review" data-id="pre-commit-codex-review" data-name="pre-commit-codex-review" data-project="pre-commit-codex-review" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">pre-commit-codex-review</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-pre-commit-codex-review">Before committing code changes on ANY project, run the staged diff through Codex CLI (or OpenClaw fallback) for automated bug-finding and fixing.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Git and a configured review CLI</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/pre-commit-codex-review/tree/f8448ae9c940073f43710cad08109c34dbf387eb"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/pre-commit-codex-review/blob/f8448ae9c940073f43710cad08109c34dbf387eb/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-self-reload-plugins-mac" data-id="self-reload-plugins-mac" data-name="self-reload-plugins" data-project="claude-skill-self-reload-plugins-mac" data-mode="guide" data-requires="" data-platforms="darwin">
+            <h3 class="skill-name">self-reload-plugins-mac</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-self-reload-plugins-mac">Self-recover from MCP/plugin disconnects by triggering `/reload-plugins` on Claude's own running terminal session via AppleScript.</p>
+              <dl class="facts"><div><dt>Works on</dt><dd>macOS</dd></div><div><dt>Before you start</dt><dd><ul><li>Claude Code on macOS</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/claude-skill-self-reload-plugins-mac/tree/804faca4ebf20514565b6ff8fbeef14d7a1ba77f"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/claude-skill-self-reload-plugins-mac/blob/804faca4ebf20514565b6ff8fbeef14d7a1ba77f/skill.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-self-reload-plugins-windows" data-id="self-reload-plugins-windows" data-name="self-reload-plugins" data-project="claude-skill-self-reload-plugins-windows" data-mode="guide" data-requires="" data-platforms="win32">
+            <h3 class="skill-name">self-reload-plugins-windows</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-self-reload-plugins-windows">Self-recover from MCP/plugin disconnects by triggering `/reload-plugins` on Claude's own running terminal session.</p>
+              <dl class="facts"><div><dt>Works on</dt><dd>Windows</dd></div><div><dt>Before you start</dt><dd><ul><li>Claude Code on Windows</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/claude-skill-self-reload-plugins-windows/tree/fb93ea312d8ef59a4f24667db7bde1585c45fc15"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/claude-skill-self-reload-plugins-windows/blob/fb93ea312d8ef59a4f24667db7bde1585c45fc15/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+          <li class="skill" id="skill-update-delivery-history" data-id="update-delivery-history" data-name="update-delivery-history" data-project="ethans-delivery-rankings" data-mode="guide" data-requires="" data-platforms="">
+            <h3 class="skill-name">update-delivery-history</h3>
+            <div class="skill-body">
+              <p class="skill-about" id="about-update-delivery-history">Import, sanitize, rate, recommend from, and publish delivery-order history in this repository.</p>
+              <dl class="facts"><div><dt>Before you start</dt><dd><ul><li>Open the ethans-delivery-rankings project and follow its setup instructions</li></ul></dd></div></dl>
+              <div class="actions"><span class="with-hint"><a class="push" href="https://github.com/EthanSK/ethans-delivery-rankings/tree/98a4999dde1e429236d668ccb0707d9a8ed5ad2e"><svg class="icon icon-open" aria-hidden="true"><use href="#icon-open"/></svg>Project setup</a><a class="hint" href="#help-own-setup" data-help="own-setup" aria-label="Skills With Their Own Setup">?</a></span>
+                <a href="https://github.com/EthanSK/ethans-delivery-rankings/blob/98a4999dde1e429236d668ccb0707d9a8ed5ad2e/.agents/skills/update-delivery-history/SKILL.md">Skill file</a></div>
+            </div>
+          </li>
+
+        </ul>
+      </section>
+
+    </div>
+  </div>
+
+  <svg class="cord" id="cord" aria-hidden="true" hidden><polyline class="cord-shadow"/><polyline class="cord-edge"/><polyline class="cord-body"/><polyline class="cord-weave"/><polyline class="cord-light"/><g class="plug"><circle class="plug-shadow" cy="4" r="10"/><circle class="plug-body" r="9.5"/><circle class="plug-top" r="6.4"/><circle class="plug-light" cx="-2.4" cy="-3.2" r="1.9"/></g></svg>
+  <i class="spark" hidden></i><i class="spark" hidden></i><i class="spark" hidden></i>
+</section>
+<hr class="seam">
+
+<section class="section wrap" id="setup" aria-labelledby="setup-title">
+  <div class="section-top">
+    <h2 id="setup-title">Set Up</h2>
+    <p>You need Node 22 or later and Git. Setup shows what will change, then waits for your yes.</p>
+  </div>
+  <div class="sheet paper">
+    <form class="choices" id="choices">
+      <fieldset>
+        <legend>Skills to Add</legend><a class="hint" href="#help-already-installed" data-help="already-installed" aria-label="Skills You Already Have">?</a>
+        <p class="note">None are required. You can add them later.</p>
+        <ul class="choice-list">
+          <li><label class="choice"><input type="checkbox" name="skill" value="learned-user-preferences"><span class="tick"><svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg></span><span class="choice-text"><span class="choice-name">learned-user-preferences</span><span class="choice-about">Use whenever you want to learn about the kinds of things the user wants.</span><span class="choice-note" data-note="learned-user-preferences" hidden></span></span></label></li>
+          <li><label class="choice"><input type="checkbox" name="skill" value="recover-missed-speech"><span class="tick"><svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg></span><span class="choice-text"><span class="choice-name">recover-missed-speech</span><span class="choice-about">Recover missed, paused or cut-off dictation from a saved voice session or the isolated microphone in an existing OBS or OBS++ MKV, even during recording.</span><span class="choice-note" data-note="recover-missed-speech" hidden></span></span></label></li>
+          <li><label class="choice"><input type="checkbox" name="skill" value="response-preferences"><span class="tick"><svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg></span><span class="choice-text"><span class="choice-name">response-preferences</span><span class="choice-about">Apply your response preferences, including section emojis, colours, underlined scanning cues, and clickable references, to assistant commentary and final replies. Also use at startup for new Codex chat titles, Voice families, child audience markers and requested renames.</span><span class="choice-note" data-note="response-preferences" hidden></span></span></label></li>
+          <li><label class="choice"><input type="checkbox" name="skill" value="voice-mode-skill"><span class="tick"><svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg></span><span class="choice-text"><span class="choice-name">voice-mode-skill</span><span class="choice-about">Use during live Voice for first-handoff speed setup after pinning, direct answers, quick repeats, interruptions, preserving your full context every time Voice invokes the underlying work model, handing work to new or existing chats, relaying questions for the user, current-call controls including Bye Chat, Hey Mac command ownership and voice-chat naming.</span><span class="choice-note" data-note="voice-mode-skill" hidden></span></span></label></li>
+          <li><label class="choice"><input type="checkbox" name="skill" value="whats-next"><span class="tick"><svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg></span><span class="choice-text"><span class="choice-name">whats-next</span><span class="choice-about">Choose your next chat or action only during an active live Voice conversation.</span><span class="choice-note" data-note="whats-next" hidden></span></span></label></li>
+
+        </ul>
+      </fieldset>
+      <fieldset>
+        <legend>This Computer</legend>
+        <div class="switch">
+          <label><input type="radio" name="platform" value="darwin" checked><span>macOS</span></label>
+          <label><input type="radio" name="platform" value="linux"><span>Linux</span></label>
+          <label><input type="radio" name="platform" value="win32"><span>Windows</span></label>
+
+        </div>
+      </fieldset>
+      <div class="field"><label class="choice"><input type="checkbox" id="startup" checked><span class="tick"><svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg></span><span class="choice-text"><span class="choice-name">Use it in every chat</span></span></label><a class="hint" href="#help-every-chat" data-help="every-chat" aria-label="Use It in Every Chat">?</a></div>
+      <div class="field"><label for="codex-folder">Codex folder</label><a class="hint" href="#help-codex-folder" data-help="codex-folder" aria-label="Codex Folder">?</a><input type="text" class="line" id="codex-folder" placeholder="~/.codex" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    </form>
+    <div class="tear" aria-hidden="true"></div>
+    <div class="results">
+      <div class="copyable">
+        <div class="copyable-top"><h3>Terminal</h3><button type="button" class="key" data-copy><svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg><span data-copy-label>Copy</span></button></div>
+        <pre class="terminal"><code id="setup-command" data-copy-text>git clone https://github.com/EthanSK/master-agent-skill.git
+cd master-agent-skill
+node scripts/master.mjs setup</code></pre>
+      </div>
+      <div class="copyable">
+        <div class="copyable-top"><h3>Or Ask Your Agent</h3><button type="button" class="key" data-copy><svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg><span data-copy-label>Copy</span></button></div>
+        <p class="prompt" id="setup-prompt" data-copy-text>Set up Master Agent Skill from https://github.com/EthanSK/master-agent-skill. Read its README first. Run setup with --dry-run, show me what would change, then ask before you run it for real.</p>
+      </div>
+    </div>
+  </div>
+  <div class="changes">
+    <div>
+      <h3>What Changes</h3>
+      <ul>
+        <li>One new folder for each skill you add</li>
+        <li data-startup-change>A few lines at the end of <code>AGENTS.md</code></li>
+        <li>A private record of what was added, kept in your Codex folder</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What Stays the Same</h3>
+      <ul>
+        <li>Skills you already have, including links and older versions</li>
+        <li>Everything else in <code>AGENTS.md</code>, including your startup order</li>
+        <li>Skill files you edit later</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<hr class="seam">
+
+<section class="section wrap" id="how" aria-labelledby="how-title">
+  <div class="section-top"><h2 id="how-title">How It Works</h2></div>
+  <ol class="steps">
+    <li><span class="socket" aria-hidden="true"><i class="lamp"></i></span><h3>You Ask</h3><p>Say what you want in your own words, the way you do now.</p></li>
+    <li><span class="socket" aria-hidden="true"><i class="lamp"></i></span><h3>It Finds the Skill</h3><p>It searches the names and descriptions of the skills on your computer, including private ones. Only your agent sees the results.</p></li>
+    <li><span class="socket" aria-hidden="true"><i class="lamp"></i></span><h3>Your Agent Opens It</h3><p>Your agent reads that skill where it’s installed and follows it. Nothing is moved or copied.</p></li>
+
+  </ol>
+  <h3 id="sample-title">What Your Agent Sees</h3>
+  <pre class="terminal sample" tabindex="0" role="region" aria-labelledby="sample-title"><code>1 installed skill fits “make replies easier to scan”
+
+response-preferences
+  Apply your response preferences, including section emojis, colours,
+  underlined scanning cues, and clickable references, to assistant
+  commentary and final replies. Also use at startup for new Codex chat
+  titles, Voice…
+  ~/.codex/skills/response-preferences/SKILL.md</code></pre>
+  <h3>Things to Ask Your Agent</h3>
+  <ul class="slips">
+    <li class="slip paper copyable"><p data-copy-text>Which of my skills could help me make replies easier to scan?</p><button type="button" class="key" data-copy><svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg><span data-copy-label>Copy</span></button></li>
+    <li class="slip paper copyable"><p data-copy-text>Is there a public skill that can transcribe a voice note? Show me what adding it would change.</p><button type="button" class="key" data-copy><svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg><span data-copy-label>Copy</span></button></li>
+    <li class="slip paper copyable"><p data-copy-text>List every skill I have and point out any that share a name.</p><button type="button" class="key" data-copy><svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg><span data-copy-label>Copy</span></button></li>
+    <li class="slip paper copyable"><p data-copy-text>Update the skills I added and tell me what changed.</p><button type="button" class="key" data-copy><svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg><span data-copy-label>Copy</span></button></li>
+    <li class="slip paper copyable"><p data-copy-text>From now on, look for skills in ~/shared-skills too.</p><button type="button" class="key" data-copy><svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg><span data-copy-label>Copy</span></button></li>
+    <li class="slip paper copyable"><p data-copy-text>Remove learned-user-preferences, but keep the folder in case I want it back.</p><button type="button" class="key" data-copy><svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg><span data-copy-label>Copy</span></button></li>
+
+  </ul>
+</section>
+<hr class="seam">
+
+<section class="section wrap" id="help" aria-labelledby="help-title">
+  <div class="section-top"><h2 id="help-title">Help</h2></div>
+  <div class="help">
+    <article class="help-entry copyable" id="help-matching">
+      <h3>How It Finds a Skill</h3>
+      <div class="help-text"><p>It compares your words with the name and description of each skill. The board runs the same code on the public skills shown here.</p><p>Your agent then reads the descriptions and chooses. A skill you name yourself always comes first.</p></div>
+    </article>
+    <article class="help-entry copyable" id="help-already-installed">
+      <h3>Skills You Already Have</h3>
+      <div class="help-text"><p>They stay exactly as they are, including links and older versions. Setup only adds a skill when you don’t have one with that name.</p></div>
+    </article>
+    <article class="help-entry copyable" id="help-private-skills">
+      <h3>Your Private Skills</h3>
+      <div class="help-text"><p>The search runs on your computer, and the list is never saved. Your agent sees the skills that fit, like anything else in your chat. This page can’t see any of them.</p><p>The skill also tells your agent to keep them out of commits, web searches and public pages.</p></div>
+    </article>
+    <article class="help-entry copyable" id="help-every-chat">
+      <h3>Use It in Every Chat</h3>
+      <div class="help-text"><p>This adds a few marked lines to the end of <code>AGENTS.md</code>, so Codex knows to use the skill when a request could need one. The lines say that everything else in the file comes first.</p><p>If the file already mentions <code>master-agent-skill</code>, it’s left as it is.</p></div>
+    </article>
+    <article class="help-entry copyable" id="help-codex-folder">
+      <h3>Codex Folder</h3>
+      <div class="help-text"><p>Leave this empty if you use the normal folder, <code>~/.codex</code>. If you have more than one, enter the one to set up. Each folder keeps its own skills and startup lines.</p></div>
+    </article>
+    <article class="help-entry copyable" id="help-own-setup">
+      <h3>Skills With Their Own Setup</h3>
+      <div class="help-text"><p>These belong to an app, a plugin or a project, so a copy of the skill alone wouldn’t work. The link opens the project at the version listed here. Follow its setup steps.</p></div>
+    </article>
+    <article class="help-entry copyable" id="help-edited-skills">
+      <h3>Skills You’ve Edited</h3>
+      <div class="help-text"><p>An update only changes files you haven’t touched. If you and the new version changed the same file, the whole skill stays as it is and setup names the file.</p></div>
+    </article>
+    <article class="help-entry copyable" id="help-updates">
+      <h3>Updates</h3>
+      <div class="help-text"><p>Your agent checks for a new version of Master Agent Skill at most once a week, and asks before installing it. Tell it to stop if you don’t want that.</p><p>This updates the skills you added.</p></div>
+      <div class="help-command"><pre class="terminal"><code data-copy-text>node ~/.codex/skills/master-agent-skill/scripts/master.mjs update</code></pre><button type="button" class="key" data-copy><svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg><span data-copy-label>Copy</span></button></div>
+    </article>
+    <article class="help-entry copyable" id="help-other-agents">
+      <h3>Other Agents</h3>
+      <div class="help-text"><p>Setup is made for Codex. The skill also works in other agents that read <code>SKILL.md</code> files. This sets it up for Claude Code.</p></div>
+      <div class="help-command"><pre class="terminal"><code data-copy-text>node scripts/master.mjs setup --skills-dir ~/.claude/skills --startup-file ~/.claude/CLAUDE.md</code></pre><button type="button" class="key" data-copy><svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg><span data-copy-label>Copy</span></button></div>
+    </article>
+    <article class="help-entry copyable" id="help-turning-it-off">
+      <h3>Turning It Off</h3>
+      <div class="help-text"><p>This takes the lines out of <code>AGENTS.md</code> and leaves the rest of the file as it was. To remove the skill too, use <code>remove master-agent-skill</code> in place of <code>startup off</code>. Skills you added with it stay.</p></div>
+      <div class="help-command"><pre class="terminal"><code data-copy-text>node ~/.codex/skills/master-agent-skill/scripts/master.mjs startup off</code></pre><button type="button" class="key" data-copy><svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg><span data-copy-label>Copy</span></button></div>
+    </article>
+
+  </div>
+</section>
+</main>
+<hr class="seam">
+
+<footer class="footer wrap">
+  <p>Made by Ethan S-K</p>
+  <p>Free to use and change, but not to sell. Linked projects have their own licences.</p>
+  <p class="footer-links"><a href="https://github.com/EthanSK/master-agent-skill/blob/main/LICENSING.md">Licence</a> <a href="https://github.com/EthanSK/master-agent-skill">Source</a></p>
+</footer>
+<div class="tip" id="tip" popover="manual" hidden><p class="tip-title" id="tip-title"></p><div id="tip-text"></div></div>
+<p class="unseen" id="announcement" role="status"></p>
+</body>
+</html>
